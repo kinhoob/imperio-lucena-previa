@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Império Lucena | Semijoias &amp; Acessórios (prévia de demonstração)</title>
+<meta name="description" content="Conceito de vitrine digital para a Império Lucena Acessórios, criado como demonstração. Escolha suas peças e envie a seleção pronta pelo WhatsApp.">
+<meta name="theme-color" content="#faf5ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600;6..96,700&family=Pinyon+Script&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gd:#be8629;--gd2:#d9a94e;--cr:#faf5ec;--cr2:#f4ecdd;--wh:#fffdf8;--bk:#241b0e;--mut:#8a7a5f;--ln:#e6d9c0;--fh:'Bodoni Moda',Didot,serif;--fs:'Pinyon Script',cursive;--fb:'Jost',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--cr);color:var(--bk);font-family:var(--fb);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--gd);color:var(--wh)}
+.wrap{width:min(1180px,92vw);margin-inline:auto}
+.eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gd);font-weight:500}
+.script{font-family:var(--fs);color:var(--gd);font-size:clamp(26px,3.4vw,38px);line-height:1}
+
+/* loader */
+.ld{position:fixed;inset:0;z-index:90;background:var(--cr);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.ld .lg{width:120px;height:120px;border-radius:50%;overflow:hidden;box-shadow:0 18px 50px rgba(190,134,41,.35)}
+.ld .lg img{width:100%;height:100%;object-fit:cover}
+.ld .nm{font-family:var(--fh);font-size:clamp(22px,3vw,30px);letter-spacing:.14em;text-transform:uppercase;display:flex;overflow:hidden}
+.ld .nm i{font-style:normal;display:inline-block;white-space:pre}
+.ld .bw{width:min(240px,60vw);height:1px;background:var(--ln);overflow:hidden}
+.ld .bw b{display:block;height:100%;width:0;background:var(--gd)}
+.ld .ct{font-size:11px;letter-spacing:.3em;color:var(--mut)}
+
+/* header */
+.top{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:14px min(4vw,44px);transition:background .4s,box-shadow .4s}
+.top.sc{background:rgba(250,245,236,.9);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--ln)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .bl{width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:0 6px 18px rgba(190,134,41,.35)}
+.brand .bl img{width:100%;height:100%;object-fit:cover}
+.brand .bt{font-family:var(--fh);font-size:15px;letter-spacing:.22em;text-transform:uppercase}
+.brand .bt small{display:block;font-family:var(--fs);font-size:16px;letter-spacing:0;text-transform:none;color:var(--gd);margin-top:-4px}
+.bagbtn{position:relative;display:flex;align-items:center;gap:9px;background:var(--bk);color:var(--cr);padding:11px 20px;border-radius:999px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;transition:transform .3s var(--ease),background .3s}
+.bagbtn:hover{transform:translateY(-2px);background:var(--gd)}
+.bagbtn svg{width:16px;height:16px}
+.bagbtn .n{background:var(--gd);color:var(--wh);border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:11px}
+.bagbtn .n.bump{animation:bump .45s var(--ease)}
+@keyframes bump{40%{transform:scale(1.45)}}
+
+/* hero */
+.hero{min-height:100svh;display:flex;align-items:center;position:relative;padding:120px 0 60px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 78% 30%,rgba(217,169,78,.16),transparent 70%)}
+.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:min(6vw,70px);align-items:center;position:relative}
+.htag{display:inline-block;border:1px solid var(--gd);color:var(--gd);border-radius:999px;padding:8px 18px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:26px}
+.big{font-family:var(--fh);font-weight:500;font-size:clamp(44px,7.2vw,96px);line-height:1.02;letter-spacing:-.01em}
+.big .ln{display:block;overflow:hidden}
+.big .ln>span{display:inline-block}
+.big em{font-family:var(--fs);font-weight:400;color:var(--gd);font-size:1.14em}
+.lead{max-width:44ch;color:#5c4f3a;font-size:clamp(15px,1.3vw,17px);margin:26px 0 34px;font-weight:300}
+.lead b{font-weight:500;color:var(--bk)}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 30px;border-radius:999px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;transition:transform .35s var(--ease),box-shadow .35s,background .3s,color .3s}
+.btn.solid{background:var(--gd);color:var(--wh);box-shadow:0 14px 34px rgba(190,134,41,.35)}
+.btn.solid:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(190,134,41,.45)}
+.btn.ghost{border:1px solid var(--bk)}
+.btn.ghost:hover{background:var(--bk);color:var(--cr);transform:translateY(-3px)}
+.hfig{position:relative}
+.hfig .frame{position:relative;border-radius:220px 220px 26px 26px;overflow:hidden;box-shadow:0 30px 80px rgba(36,27,14,.25);aspect-ratio:4/5;background:var(--cr2)}
+.hfig .frame img{width:100%;height:100%;object-fit:cover}
+.hfig .ring{position:absolute;right:-26px;bottom:36px;width:128px;height:128px;animation:spin 16s linear infinite}
+.hfig .ring text{font-size:8.4px;letter-spacing:.24em;text-transform:uppercase;fill:var(--bk);font-family:var(--fb)}
+.hfig .stamp{position:absolute;left:-24px;top:44px;background:var(--wh);border:1px solid var(--ln);border-radius:18px;padding:14px 20px;box-shadow:0 16px 40px rgba(36,27,14,.12);font-size:12px;letter-spacing:.06em;color:#5c4f3a}
+.hfig .stamp b{display:block;font-family:var(--fh);font-size:17px;color:var(--bk);letter-spacing:.04em}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* marquee */
+.mq{border-block:1px solid var(--ln);padding:16px 0;overflow:hidden;background:var(--wh)}
+.mq .row{display:flex;gap:44px;width:max-content;white-space:nowrap}
+.mq span{font-family:var(--fh);font-size:15px;letter-spacing:.24em;text-transform:uppercase;display:flex;align-items:center;gap:44px}
+.mq span::after{content:"✦";color:var(--gd);font-size:11px}
+.mq.a .row{animation:mq 26s linear infinite}
+.mq.b .row{animation:mq 32s linear infinite reverse}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* manifesto */
+.mani{padding:clamp(80px,12vw,150px) 0;text-align:center}
+.mani h2{font-family:var(--fh);font-weight:500;font-size:clamp(26px,4vw,46px);line-height:1.25;max-width:22ch;margin:18px auto 0}
+.mani h2 em{font-family:var(--fs);font-weight:400;color:var(--gd);font-size:1.2em}
+.mani .word{display:inline-block;overflow:hidden;vertical-align:bottom}
+.mani .word>span{display:inline-block}
+
+/* how */
+.how{background:var(--bk);color:var(--cr);padding:clamp(70px,9vw,120px) 0;position:relative;overflow:hidden}
+.how::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 60% at 20% 10%,rgba(190,134,41,.22),transparent 70%)}
+.how .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;position:relative}
+.how .step{border:1px solid rgba(250,245,236,.16);border-radius:22px;padding:30px 26px;background:rgba(250,245,236,.04);backdrop-filter:blur(4px)}
+.how .step .no{font-family:var(--fs);font-size:38px;color:var(--gd2)}
+.how .step h3{font-family:var(--fh);font-weight:500;font-size:21px;margin:10px 0 8px;letter-spacing:.02em}
+.how .step p{font-size:14px;color:rgba(250,245,236,.72);font-weight:300}
+.how .eyebrow{color:var(--gd2)}
+.how h2.sec{font-family:var(--fh);font-weight:500;font-size:clamp(28px,3.6vw,42px);margin:14px 0 40px;position:relative}
+
+/* featured pinned horizontal */
+.gl{position:relative;background:var(--cr2)}
+.gl .pin{min-height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:70px 0}
+.gl .head{margin-bottom:40px;display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.sh h2{font-family:var(--fh);font-weight:500;font-size:clamp(30px,4vw,50px);line-height:1.08}
+.sh p{color:var(--mut);font-size:14px;margin-top:8px;font-weight:300}
+.hz{display:flex;gap:26px;padding-inline:max(4vw,calc((100vw - 1180px)/2));will-change:transform}
+.card{flex:0 0 min(420px,78vw);background:var(--wh);border:1px solid var(--ln);border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
+.card .fr{aspect-ratio:1/1.06;overflow:hidden;background:var(--cr2)}
+.card .fr img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.card:hover .fr img{transform:scale(1.05)}
+.card .tx{padding:22px 24px 24px;display:flex;flex-direction:column;gap:14px;flex:1;justify-content:space-between}
+.card .no{font-size:11px;letter-spacing:.3em;color:var(--gd)}
+.card h3{font-family:var(--fh);font-weight:500;font-size:21px;margin:6px 0 6px}
+.card p{font-size:13.5px;color:#5c4f3a;font-weight:300}
+
+/* catalog */
+.menu{padding:clamp(80px,10vw,140px) 0}
+.mhead{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+.tab{border:1px solid var(--ln);background:var(--wh);border-radius:999px;padding:10px 22px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;transition:all .3s var(--ease)}
+.tab.on{background:var(--bk);color:var(--cr);border-color:var(--bk)}
+.tab:hover{transform:translateY(-2px)}
+.msec{margin-bottom:14px}
+.msec h3{font-family:var(--fh);font-weight:500;font-size:26px;display:flex;align-items:baseline;gap:14px;margin:34px 0 18px}
+.msec h3 small{font-family:var(--fs);font-size:20px;color:var(--gd);letter-spacing:0}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pc{background:var(--wh);border:1px solid var(--ln);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:transform .4s var(--ease),box-shadow .4s}
+.pc:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(36,27,14,.12)}
+.pc .ph{aspect-ratio:1/1;overflow:hidden;background:var(--cr2)}
+.pc .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.pc:hover .ph img{transform:scale(1.06)}
+.pc .bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pc h4{font-family:var(--fh);font-weight:500;font-size:18.5px;letter-spacing:.01em}
+.pc p{font-size:13px;color:#5c4f3a;font-weight:300;flex:1}
+.pc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.pc .av{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gd)}
+.add{background:var(--bk);color:var(--cr);border-radius:999px;padding:10px 20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:background .3s,transform .3s var(--ease)}
+.add:hover{background:var(--gd);transform:translateY(-2px)}
+.badge{position:absolute;z-index:2;top:14px;left:14px;background:var(--wh);border:1px solid var(--gd);color:var(--gd);border-radius:999px;padding:6px 14px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
+
+/* bag aside */
+.bag{position:fixed;z-index:70;top:0;right:0;height:100dvh;width:min(430px,94vw);background:var(--wh);box-shadow:-30px 0 80px rgba(36,27,14,.18);transform:translateX(105%);transition:transform .55s var(--ease);display:flex;flex-direction:column;padding:26px 24px}
+.bag.on{transform:none}
+.bh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.bh h3{font-family:var(--fh);font-size:24px;font-weight:500}
+.bh .x{width:38px;height:38px;border:1px solid var(--ln);border-radius:50%;display:grid;place-items:center;font-size:14px;transition:all .3s}
+.bh .x:hover{background:var(--bk);color:var(--cr)}
+.bnote{font-size:12.5px;color:var(--mut);margin-bottom:16px;font-weight:300}
+.bl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:4px}
+.ci{display:flex;gap:14px;align-items:center;border:1px solid var(--ln);border-radius:16px;padding:10px}
+.ci .im{width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--cr2);flex:0 0 64px}
+.ci .im img{width:100%;height:100%;object-fit:cover}
+.ci .cn{font-family:var(--fh);font-size:14.5px}
+.ci .cp{font-size:11.5px;color:var(--mut)}
+.ci .q{display:flex;align-items:center;gap:10px;margin-top:6px}
+.ci .q button{width:24px;height:24px;border:1px solid var(--ln);border-radius:50%;display:grid;place-items:center;font-size:13px}
+.empty{margin:auto;text-align:center;color:var(--mut);font-size:13.5px;display:flex;flex-direction:column;gap:10px;align-items:center;font-weight:300}
+.empty svg{width:44px;height:44px;stroke:var(--gd)}
+.bf{border-top:1px solid var(--ln);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.bf input,.bf textarea{width:100%;border:1px solid var(--ln);border-radius:14px;padding:13px 16px;font:inherit;font-size:14px;background:var(--cr);color:var(--bk);resize:none}
+.bf input:focus,.bf textarea:focus{outline:1px solid var(--gd)}
+.send{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--gd);color:var(--wh);border-radius:999px;padding:16px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;transition:transform .3s var(--ease),box-shadow .3s}
+.send:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(190,134,41,.4)}
+.send svg{width:18px;height:18px}
+.scrim{position:fixed;inset:0;z-index:65;background:rgba(36,27,14,.4);opacity:0;pointer-events:none;transition:opacity .4s}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* fab */
+.fab{position:fixed;z-index:60;left:50%;bottom:22px;transform:translate(-50%,120px);display:flex;align-items:center;gap:12px;background:var(--bk);color:var(--cr);border-radius:999px;padding:14px 24px;box-shadow:0 18px 44px rgba(36,27,14,.35);transition:transform .5s var(--ease)}
+.fab.on{transform:translate(-50%,0)}
+.fab b{font-weight:500}
+.fab .go{background:var(--gd);border-radius:999px;padding:8px 16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+
+/* visit */
+.visit{background:var(--wh);border-top:1px solid var(--ln);padding:clamp(70px,9vw,120px) 0}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:min(6vw,60px);align-items:center}
+.vgrid h2{font-family:var(--fh);font-weight:500;font-size:clamp(28px,3.6vw,44px);margin:14px 0 18px}
+.vlist{display:flex;flex-direction:column;gap:16px;margin:22px 0 30px}
+.vlist div{display:flex;gap:14px;align-items:flex-start;font-size:14.5px;font-weight:300;color:#4c4131}
+.vlist svg{width:18px;height:18px;stroke:var(--gd);flex:0 0 18px;margin-top:2px}
+.vlist b{font-weight:500;color:var(--bk)}
+.vcard{background:var(--cr);border:1px solid var(--ln);border-radius:26px;padding:34px 30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 24px 60px rgba(36,27,14,.08)}
+.vcard .vl{width:96px;height:96px;border-radius:50%;overflow:hidden}
+.vcard .vl img{width:100%;height:100%;object-fit:cover}
+.vcard h3{font-family:var(--fh);font-size:22px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.vcard .script{margin-top:-14px}
+.vcard p{font-size:13.5px;color:var(--mut);font-weight:300}
+
+/* footer */
+footer{background:var(--bk);color:rgba(250,245,236,.75);padding:60px 0 40px}
+footer .top2{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center;margin-bottom:30px}
+footer .fb2{font-family:var(--fh);color:var(--cr);font-size:20px;letter-spacing:.16em;text-transform:uppercase}
+footer .fb2 small{display:block;font-family:var(--fs);font-size:20px;letter-spacing:0;text-transform:none;color:var(--gd2)}
+footer .soc{display:flex;gap:12px}
+footer .soc a{width:44px;height:44px;border:1px solid rgba(250,245,236,.25);border-radius:50%;display:grid;place-items:center;transition:all .3s}
+footer .soc a:hover{background:var(--gd);border-color:var(--gd);color:var(--wh)}
+footer .soc svg{width:18px;height:18px}
+.note{font-size:12.5px;color:rgba(250,245,236,.5);border-top:1px solid rgba(250,245,236,.14);padding-top:24px;font-weight:300;line-height:1.7}
+.note b{color:rgba(250,245,236,.8);font-weight:500}
+
+/* toast */
+.toast{position:fixed;z-index:80;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--bk);color:var(--cr);border-radius:999px;padding:12px 24px;font-size:13px;opacity:0;pointer-events:none;transition:all .4s var(--ease);display:flex;gap:10px;align-items:center;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast::before{content:"✦";color:var(--gd2)}
+.fly{position:fixed;z-index:85;width:60px;height:60px;border-radius:16px;overflow:hidden;pointer-events:none}
+.fly img{width:100%;height:100%;object-fit:cover}
+
+@media(max-width:1000px){
+ .hgrid{grid-template-columns:1fr;gap:44px}
+ .hfig{max-width:480px;margin-inline:auto;width:100%}
+ .pg{grid-template-columns:repeat(2,1fr)}
+ .how .grid{grid-template-columns:1fr}
+ .vgrid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ .pg{grid-template-columns:1fr}
+ .brand .bt{font-size:12.5px}
+ .bagbtn span.t{display:none}
+ .hfig .stamp{left:8px;top:18px}
+ .hfig .ring{right:6px;bottom:14px;width:100px;height:100px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="ld" id="ld">
+  <div class="lg"><img data-mi="logo" alt="Império Lucena"></div>
+  <div class="nm" id="ldnm"><i>Império Lucena</i></div>
+  <div class="bw"><b id="bar"></b></div>
+  <div class="ct" id="ct">00%</div>
+</div>
+
+<header class="top" id="hd">
+  <a class="brand" href="#top">
+    <span class="bl"><img data-mi="logo" alt="Logo Império Lucena"></span>
+    <span class="bt">Império Lucena<small>Acessórios</small></span>
+  </a>
+  <button class="bagbtn mg" id="bagbtn" aria-label="Abrir seleção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="t">Minha seleção</span><span class="n" id="cartN">0</span></button>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hgrid">
+    <div>
+      <span class="htag" id="htag">Semijoias &amp; acessórios · Olinda</span>
+      <h1 class="big" id="h1"><span class="ln"><span>Brilho que</span></span><span class="ln"><span>é <em>só seu</em></span></span></h1>
+      <p class="lead">Peças escolhidas a dedo, em <b>pouquíssimas unidades de cada modelo</b>. Monte sua seleção aqui e ela chega pronta no WhatsApp da loja, sem app e sem cadastro.</p>
+      <div class="cta">
+        <a class="btn solid mg" href="#colecao">Ver a coleção</a>
+        <a class="btn ghost mg" href="#visite">Visitar a loja</a>
+      </div>
+    </div>
+    <div class="hfig" id="hfig">
+      <div class="frame" id="hfr"><img data-mi="hero" alt="Colares riviera da Império Lucena em busto de exposição" width="760" height="950"></div>
+      <svg class="ring" viewBox="0 0 100 100"><defs><path id="circ" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><text><textPath href="#circ">PEÇAS EM POUCAS UNIDADES · GARANTA A SUA ·</textPath></text></svg>
+      <div class="stamp"><b>Galeria Aurora</b>Rua Benjamin Constant, 174 · Olinda</div>
+    </div>
+  </div>
+</section>
+
+<div class="mq a" aria-hidden="true"><div class="row" id="r1"><span>Semijoias</span><span>Riviera</span><span>Brincos</span><span>Anéis</span><span>Colares</span><span>Pedido no WhatsApp</span></div></div>
+<div class="mq b" aria-hidden="true"><div class="row" id="r2"><span>Império Lucena</span><span>Galeria Aurora · Olinda</span><span>Entregas disponíveis</span><span>Poucas unidades</span><span>Novidades toda semana</span></div></div>
+
+<section class="mani">
+  <div class="wrap">
+    <span class="script">nosso jeito</span>
+    <h2 id="mn">Cada modelo chega em poucas unidades: você escolhe, manda a seleção pelo WhatsApp e a loja separa a peça pra você antes que acabe.</h2>
+  </div>
+</section>
+
+<section class="how">
+  <div class="wrap">
+    <span class="eyebrow">Como funciona</span>
+    <h2 class="sec">Simples assim</h2>
+    <div class="grid">
+      <div class="step"><span class="no">01</span><h3>Escolha suas peças</h3><p>Navegue pela coleção e toque em “Quero esta” nas peças que você amou.</p></div>
+      <div class="step"><span class="no">02</span><h3>Envie a seleção</h3><p>Sua seleção vai pronta e organizada para o WhatsApp da loja, com seu nome.</p></div>
+      <div class="step"><span class="no">03</span><h3>A loja separa pra você</h3><p>Ela confirma a disponibilidade, combina retirada na Galeria Aurora ou entrega.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="gl" id="destaques">
+  <div class="pin" id="glpin">
+    <div class="wrap head">
+      <div><span class="eyebrow">As mais amadas</span><div class="sh"><h2>Destaques<br>da vitrine</h2><p>Arraste a página: as peças queridinhas passam por aqui.</p></div></div>
+    </div>
+    <div class="hz" id="hz"></div>
+  </div>
+</section>
+
+<section class="menu" id="colecao">
+  <div class="wrap">
+    <div class="mhead">
+      <div><span class="eyebrow">Escolha e envie</span><div class="sh"><h2>A coleção</h2><p>Modelos em poucas unidades. A loja confirma a disponibilidade no WhatsApp.</p></div></div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <div id="msecs"></div>
+  </div>
+</section>
+
+<section class="visit" id="visite">
+  <div class="wrap vgrid">
+    <div>
+      <span class="eyebrow">Venha nos ver</span>
+      <h2>Na Galeria Aurora,<br>em Olinda</h2>
+      <div class="vlist">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span><b>Rua Benjamin Constant, 174</b> · Sítio Novo, Olinda/PE · Galeria Aurora</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span><b>Entregas disponíveis</b> · combine pelo WhatsApp</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span><b>@imperiolucenacessorios</b> · novidades e reposições primeiro no Instagram</span></div>
+      </div>
+      <a class="btn ghost mg" href="https://www.instagram.com/imperiolucenacessorios/" target="_blank" rel="noopener">Seguir no Instagram</a>
+    </div>
+    <div class="vcard">
+      <div class="vl"><img data-mi="logo" alt="Logo Império Lucena"></div>
+      <h3>Império Lucena</h3>
+      <span class="script">Acessórios</span>
+      <p>Semijoias e acessórios em poucas unidades por modelo, na Galeria Aurora, em Olinda. Monte sua seleção e envie pelo WhatsApp.</p>
+      <button class="btn solid mg" id="vbag">Montar minha seleção</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="bag" id="bag" aria-label="Sua seleção">
+  <div class="bh"><h3>Sua seleção</h3><button class="x" id="bagx" aria-label="Fechar">✕</button></div>
+  <p class="bnote">A loja confirma disponibilidade e o valor de cada peça no WhatsApp.</p>
+  <div class="bl" id="bl"></div>
+  <div class="bf">
+    <input class="nm" id="cname" placeholder="Seu nome" autocomplete="name">
+    <textarea id="cobs" rows="2" placeholder="Observações (tamanho do anel, cor, entrega...)"></textarea>
+    <button class="send" id="send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.5A9.94 9.94 0 1 0 12.04 2zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.5.06-1.13.09-1.82-.12a16 16 0 0 1-1.65-.6c-2.9-1.25-4.78-4.16-4.92-4.35-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.3.58-.37.78-.37h.56c.18 0 .43-.07.67.5.25.6.84 2.05.91 2.2.08.14.12.32.03.5-.1.2-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.16.28.73 1.2 1.56 1.94 1.07.95 1.98 1.25 2.26 1.39.28.14.44.12.6-.07.17-.2.7-.8.9-1.08.18-.28.37-.23.62-.14.26.1 1.63.77 1.9.91.28.14.47.2.54.32.07.1.07.68-.18 1.37z"/></svg>Enviar seleção no WhatsApp</button>
+    <button class="tab" id="clr" style="align-self:center">Limpar seleção</button>
+  </div>
+</aside>
+
+<div class="fab" id="fab"><span><b id="fabN">0 itens</b> na seleção</span><button class="go" id="fabgo">Enviar</button></div>
+<div class="toast" id="toast"><span id="toastT"></span></div>
+
+<footer>
+  <div class="wrap">
+    <div class="top2">
+      <div class="fb2">Império Lucena<small>Acessórios</small></div>
+      <div class="soc">
+        <a href="https://www.instagram.com/imperiolucenacessorios/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="#visite" aria-label="Localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></a>
+      </div>
+    </div>
+    <p class="note"><b>Prévia de demonstração.</b> A Império Lucena Acessórios é uma loja real de Olinda: as fotos e o endereço são os oficiais da loja, e a seleção é enviada de verdade para o WhatsApp da loja quando o número estiver configurado. Valores e disponibilidade são confirmados pela loja no atendimento. Site criado por <b>Marco Davi</b> como exemplo de vitrine digital com pedido pelo WhatsApp, sem backend.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="img-logo.js"></script>
+<script src="img-hero.js"></script>
+<script src="img-items-1.js"></script>
+<script src="img-items-2.js"></script>
+<script src="img-items-3.js"></script>
+<script>
+(function(){
+"use strict";
+var MI=window.MI||{};
+/* >>> NÚMERO DA LOJA: preencher com o WhatsApp da Império Lucena (DDI+DDD+número, só dígitos). Ex.: '5581999999999' */
+var WA='';
+var CATS=[{id:'riviera',n:'Riviera',sub:'as queridinhas'},{id:'colares',n:'Colares',sub:'do delicado ao statement'},{id:'conjuntos',n:'Conjuntos',sub:'colar + pulseira + brinco'},{id:'aneis',n:'Anéis',sub:'inclusive com a sua inicial'},{id:'brincos',n:'Brincos',sub:'para todos os gostos'}];
+var ITEMS=[
+{id:'conjunto-riviera-ouro',c:'riviera',n:'Conjunto Riviera Dourada',d:'Colar e pulseira riviera cravejados em zircônias, com brincos ponto de luz a combinar. Banho dourado.',img:'riviera-ouro-conjunto',b:'O queridinho da loja',av:'Poucas unidades'},
+{id:'riviera-ouro-close',c:'riviera',n:'Riviera Dourada — colar e pulseira',d:'O clássico das rivieras: zircônias cravejadas uma a uma, em banho dourado. Use juntas ou separadas.',img:'riviera-ouro-close',av:'Poucas unidades'},
+{id:'conjunto-riviera-prata',c:'riviera',n:'Conjunto Riviera Prateada',d:'Colar e pulseira riviera em banho prateado, com brincos ponto de luz. Um brilho de festa.',img:'riviera-prata',av:'Poucas unidades'},
+{id:'colar-riviera-bust',c:'riviera',n:'Colar Riviera — ouro ou prata',d:'O colar riviera que veste qualquer decote. Disponível nos dois banhos.',img:'riviera-bust',av:'Dois banhos'},
+{id:'colares-delicados',c:'colares',n:'Colares delicados com ponto de cor',d:'Correntes fininhas com detalhes em verde e cristal, perfeitos para mix de colares.',img:'colares-delicados',av:'Vários modelos'},
+{id:'colar-verde',c:'colares',n:'Colar de pedras verde-oliva',d:'Banho prateado com pedras em tom verde-oliva cercadas de zircônias. Elegante sem esforço.',img:'colar-verde',av:'Poucas unidades'},
+{id:'conjunto-coracao',c:'conjuntos',n:'Conjunto Coração Dourado',d:'Colar e pulseira de elos em formato de coração, cravejados, com anéis domo a combinar.',img:'coracao',b:'Veste super bem',av:'Poucas unidades'},
+{id:'conjunto-verde',c:'conjuntos',n:'Conjunto Pedra Verde — colar e brincos',d:'O colar de pedras verde-oliva com os brincos combinando: conjunto completo para ocasiões.',img:'conjunto-verde',av:'Conjunto completo'},
+{id:'aneis-par',c:'aneis',n:'Anéis Gota — ouro e prata',d:'Par de anéis cravejados em formato de gota, um em cada banho, para usar juntos ou separados.',img:'aneis-par',av:'Consulte tamanhos'},
+{id:'aneis-inicial',c:'aneis',n:'Anel Inicial cravejado',d:'O anel domo com a sua letra em meio às zircônias. Várias iniciais e tamanhos.',img:'aneis-bandeja',b:'Com a sua letra',av:'Tamanhos 14 a 22'},
+{id:'brinco-estrela',c:'brincos',n:'Brinco Estrela do Mar',d:'Estrela do mar dourada com pedras coloridas: cristal, preto, esmeralda e rosa.',img:'estrela',b:'4 cores',av:'Cores variadas'}
+];
+var FEAT=[{id:'conjunto-riviera-ouro',no:'01'},{id:'conjunto-coracao',no:'02'},{id:'conjunto-riviera-prata',no:'03'}];
+function byId(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function $(i){return document.getElementById(i)}
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function paintImgs(root){(root||document).querySelectorAll('img[data-mi]').forEach(function(im){var s=MI[im.getAttribute('data-mi')];if(s&&im.getAttribute('src')!==s)im.src=s})}
+
+/* catálogo */
+$('tabs').innerHTML=CATS.map(function(c,i){return '<button class="tab'+(i===0?' on':'')+'" data-go="'+c.id+'">'+c.n+'</button>'}).join('');
+function card(i){
+  return '<article class="pc" data-id="'+i.id+'">'+(i.b?'<span class="badge">'+esc(i.b)+'</span>':'')+'<div class="ph"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" loading="lazy" width="600" height="600"></div><div class="bd"><h4>'+esc(i.n)+'</h4><p>'+esc(i.d)+'</p><div class="ft"><span class="av">'+esc(i.av||'Consulte a loja')+'</span><button class="add" data-add="'+i.id+'">Quero esta +</button></div></div></article>';
+}
+$('msecs').innerHTML=CATS.map(function(c){return '<section class="msec" id="m-'+c.id+'"><h3>'+c.n+'<small>'+c.sub+'</small></h3><div class="pg">'+ITEMS.filter(function(i){return i.c===c.id}).map(card).join('')+'</div></section>'}).join('');
+$('hz').innerHTML=FEAT.map(function(f){var i=byId(f.id);return '<article class="card" data-id="'+i.id+'"><div class="fr"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" width="560" height="560"></div><div class="tx"><div><span class="no">'+f.no+' / 03</span><h3>'+esc(i.n)+'</h3><p>'+esc(i.d)+'</p></div><div><button class="add sm" data-add="'+i.id+'">Quero esta +</button></div></div></article>'}).join('');
+paintImgs();
+
+/* tabs rolam para a categoria */
+$('tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;
+  document.querySelectorAll('#tabs .tab').forEach(function(x){x.classList.toggle('on',x===t)});
+  var el=$('m-'+t.getAttribute('data-go'));if(el){var y=el.getBoundingClientRect().top+window.scrollY-90;if(lenis)lenis.scrollTo(y,{duration:1.1});else window.scrollTo({top:y,behavior:'smooth'})}
+});
+
+/* seleção */
+var items={};try{items=JSON.parse(localStorage.getItem('il_cart')||'{}')||{}}catch(e){items={}}
+Object.keys(items).forEach(function(k){if(!byId(k))delete items[k]});
+function save(){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}render()}
+function count(){var n=0;for(var k in items)n+=items[k];return n}
+var toastT;function toast(t){var el=$('toast');$('toastT').textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2000)}
+function render(){
+  var n=count();
+  $('cartN').textContent=n;$('fabN').textContent=n+(n===1?' item':' itens');
+  $('fab').classList.toggle('on',n>0&&!$('bag').classList.contains('on'));
+  var ids=Object.keys(items);
+  $('bl').innerHTML=ids.length?ids.map(function(k){var i=byId(k);return '<div class="ci"><div class="im">'+(i.img?'<img data-mi="'+i.img+'" alt="">':'')+'</div><div style="flex:1"><div class="cn">'+esc(i.n)+'</div><div class="cp">'+esc(i.av||'')+'</div><div class="q"><button data-q="-1" data-id="'+k+'" aria-label="Menos">−</button><span>'+items[k]+'</span><button data-q="1" data-id="'+k+'" aria-label="Mais">+</button></div></div></div>'}).join(''):'<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><div>Sua seleção está vazia</div>Toque em “Quero esta” nas peças</div>';
+  paintImgs($('bl'));
+}
+function openBag(o){$('bag').classList.toggle('on',o);$('scrim').classList.toggle('on',o);render()}
+$('bagbtn').onclick=function(){openBag(true)};
+$('vbag').onclick=function(){openBag(true)};
+$('bagx').onclick=function(){openBag(false)};
+$('scrim').onclick=function(){openBag(false)};
+$('fabgo').onclick=function(){openBag(true)};
+function flyTo(btn){
+  if(!window.gsap||reduce)return;
+  var host=btn.closest('[data-id]');var im=host&&host.querySelector('img');if(!im||!im.src)return;
+  var r=im.getBoundingClientRect(),t=$('bagbtn').getBoundingClientRect();
+  var f=document.createElement('div');f.className='fly';f.innerHTML='<img alt="">';f.firstChild.src=im.src;document.body.appendChild(f);
+  gsap.set(f,{x:r.left+r.width/2-30,y:r.top+r.height/2-30,scale:r.width>120?1.6:1});
+  gsap.to(f,{x:t.left+t.width/2-30,y:t.top+30,scale:.35,rotate:10,opacity:.4,duration:.8,ease:'power3.inOut',onComplete:function(){f.remove()}});
+}
+function add(id,btn){items[id]=(items[id]||0)+1;save();toast(byId(id).n+' entrou na seleção');var nb=$('cartN');nb.classList.remove('bump');void nb.offsetWidth;nb.classList.add('bump');if(btn)flyTo(btn)}
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-add]');if(a){add(a.getAttribute('data-add'),a);return}
+  var q=e.target.closest('[data-q]');if(q){var id=q.getAttribute('data-id');items[id]=(items[id]||0)+(+q.getAttribute('data-q'));if(items[id]<=0)delete items[id];save()}
+});
+$('clr').onclick=function(){items={};save()};
+$('send').onclick=function(){
+  if(!count()){toast('Escolha uma peça primeiro');return}
+  var L=['*Nova seleção - IMPÉRIO LUCENA (site)*',''];
+  Object.keys(items).forEach(function(k){var i=byId(k);L.push(items[k]+'x '+i.n)});
+  L.push('');
+  L.push('Pode confirmar disponibilidade e valores?');
+  var nm=$('cname').value.trim(),ob=$('cobs').value.trim();if(nm)L.push('Nome: '+nm);if(ob)L.push('Obs: '+ob);
+  if(!WA){toast('Prévia: aqui a seleção vai direto para o WhatsApp da loja');return}
+  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
+};
+render();
+
+/* smooth scroll + animações */
+var lenis=null;
+if(window.Lenis&&!reduce){lenis=new Lenis({lerp:.1});function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf)}
+window.addEventListener('scroll',function(){$('hd').classList.toggle('sc',window.scrollY>30)},{passive:true});
+
+/* loader */
+var ld=$('ld'),t0=Date.now(),dur=reduce?0:1400;
+(function tick(){var p=Math.min(1,(Date.now()-t0)/dur);$('bar').style.width=(p*100)+'%';$('ct').textContent=String(Math.round(p*100)).padStart(2,'0')+'%';if(p<1)requestAnimationFrame(tick);else finish()})();
+function finish(){
+  if(window.gsap&&!reduce){
+    var tl=gsap.timeline({onComplete:function(){ld.remove()}});
+    tl.to('#ldnm i',{yPercent:-110,duration:.5,ease:'power3.in'})
+      .to(ld,{yPercent:-100,duration:.8,ease:'power4.inOut'},'-=.1')
+      .from('.htag',{y:24,opacity:0,duration:.6,ease:'power3.out'},'-=.35')
+      .from('#h1 .ln>span',{yPercent:110,duration:.9,stagger:.12,ease:'power4.out'},'-=.4')
+      .from('.lead,.cta',{y:26,opacity:0,duration:.7,stagger:.1,ease:'power3.out'},'-=.5')
+      .from('#hfr',{clipPath:'inset(100% 0 0 0)',duration:1,ease:'power4.out'},'-=.9')
+      .from('.hfig .stamp,.hfig .ring',{opacity:0,y:20,duration:.6,stagger:.12},'-=.4');
+  }else{ld.remove()}
+}
+
+/* anims de rolagem */
+if(window.gsap&&window.ScrollTrigger&&!reduce){
+  gsap.registerPlugin(ScrollTrigger);
+  if(lenis){lenis.on('scroll',ScrollTrigger.update)}
+  gsap.utils.toArray('.msec,.how .step,.vgrid,.vcard').forEach(function(el){gsap.from(el,{y:44,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}})});
+  var mh=$('mn');
+  mh.innerHTML=mh.textContent.split(' ').map(function(w){return '<span class="word"><span>'+w+'</span></span>'}).join(' ');
+  gsap.from('#mn .word>span',{yPercent:110,duration:.7,stagger:.02,ease:'power3.out',scrollTrigger:{trigger:mh,start:'top 80%'}});
+  var hz=$('hz'),pin=$('glpin');
+  function setupHz(){
+    var dist=hz.scrollWidth-window.innerWidth+60;if(dist<=0)return;
+    gsap.to(hz,{x:-dist,ease:'none',scrollTrigger:{trigger:pin,start:'top top',end:'+='+dist,pin:true,scrub:1,invalidateOnRefresh:true}});
+  }
+  setupHz();
+  gsap.to('.mq.a .row',{xPercent:-8,ease:'none',scrollTrigger:{trigger:'.mq.a',start:'top bottom',end:'bottom top',scrub:1}});
+}
+})();
+</script>
+</body>
+</html>
