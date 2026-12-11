@@ -9,263 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Caveat:wght@500;600;700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--terra:#c26a45;--terra2:#a9562f;--terraSoft:#e8a87c;--cream:#fbf6ef;--cream2:#f4ecdf;--wh:#fffdf9;--ink:#2e2620;--mut:#8d7c6a;--ln:#e7dac6;--fh:'Fraunces',Georgia,serif;--fs:'Caveat',cursive;--fb:'Karla',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:auto}
-body{background:var(--cream);color:var(--ink);font-family:var(--fb);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-::selection{background:var(--terra);color:var(--wh)}
-.wrap{width:min(1180px,92vw);margin-inline:auto}
-.eyebrow{font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--terra);font-weight:700}
-.script{font-family:var(--fs);color:var(--terra);font-size:clamp(30px,4vw,42px);line-height:1;font-weight:600}
-
-/* header */
-.top{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:10px min(4vw,44px);transition:background .4s,box-shadow .4s}
-.top{background:var(--cream);border-bottom:1px solid var(--ln)}
-.brand{display:flex;align-items:center;gap:12px}
-.brand .bl{width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:0 6px 18px rgba(194,106,69,.35)}
-.brand .bl img{width:100%;height:100%;object-fit:cover}
-.brand .bt{font-family:var(--fh);font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
-.brand .bt small{display:block;font-family:var(--fs);font-size:20px;letter-spacing:0;text-transform:none;color:var(--terra);margin-top:-6px;font-weight:600}
-.bagbtn{position:relative;display:flex;align-items:center;gap:9px;background:var(--ink);color:var(--cream);padding:11px 20px;border-radius:999px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;transition:transform .3s var(--ease),background .3s}
-.bagbtn:hover{transform:translateY(-2px);background:var(--terra)}
-.bagbtn svg{width:16px;height:16px}
-.bagbtn .n{background:var(--terra);color:var(--wh);border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:11px}
-.bagbtn .n.bump{animation:bump .45s var(--ease)}
-@keyframes bump{40%{transform:scale(1.45)}}
-
-/* navbar categorias */
-.nav{display:flex;gap:4px;align-items:center}
-.nav a{padding:8px 13px;border-radius:8px;font-size:14px;letter-spacing:0;font-weight:700;color:var(--ink);transition:background .3s,color .3s}
-.nav a:hover{background:rgba(194,106,69,.14)}
-.nav a.on{background:var(--ink);color:var(--cream)}
-
-/* abertura */
-.hero{padding:78px 0 0}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px, .48fr);align-items:center;background:var(--cream2);border-radius:14px;overflow:hidden}
-.hcopy{padding:22px clamp(20px,4vw,46px)}
-.htag{display:block;font-size:13px;color:var(--terra2);font-weight:700;margin-bottom:4px}
-.big{font-family:var(--fh);font-weight:500;font-size:clamp(30px,3.5vw,48px);line-height:1.12;letter-spacing:-.025em}
-.lead{margin-top:7px;color:#66584b;font-size:15px;max-width:54ch}
-.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 15px;border-radius:8px;font-size:14px;font-weight:700;transition:background .2s,color .2s}
-.btn.solid{background:var(--terra2);color:var(--wh)}
-.btn.solid:hover{background:var(--ink)}
-.btn.ghost{border:1px solid var(--ln);background:var(--wh)}
-.btn.ghost:hover{border-color:var(--terra2)}
-.hfig{position:relative;align-self:stretch;min-width:0}
-.hfig img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 47%}
-
-/* how */
-.how{background:var(--ink);color:var(--cream);padding:clamp(70px,9vw,120px) 0;position:relative;overflow:hidden}
-.how::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 60% at 20% 10%,rgba(194,106,69,.25),transparent 70%)}
-.how .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;position:relative}
-.how .step{border:1px solid rgba(251,246,239,.15);border-radius:20px;padding:30px 26px;background:rgba(251,246,239,.04)}
-.how .step .no{font-family:var(--fs);font-size:46px;font-weight:600;color:var(--terraSoft);line-height:1}
-.how .step h3{font-family:var(--fh);font-weight:600;font-size:21px;margin:8px 0 8px;letter-spacing:.01em}
-.how .step p{font-size:14px;color:rgba(251,246,239,.72)}
-.how .eyebrow{color:var(--terraSoft)}
-.how h2.sec{font-family:var(--fh);font-weight:500;font-size:clamp(28px,3.6vw,42px);margin:14px 0 40px;position:relative}
-
-/* featured */
-.gl{position:relative;background:var(--cream2);padding:clamp(56px,7vw,96px) 0}
-.gl .head{margin-bottom:40px;display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.sh h2{font-family:var(--fh);font-weight:500;font-size:clamp(26px,3.2vw,40px);line-height:1.08}
-.sh p{color:var(--mut);font-size:14px;margin-top:8px}
-.hz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
-.gl .swipe{display:none}
-@media(max-width:899px){
- .hz{display:flex;width:100%;padding:0 4vw 12px;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:4vw;scrollbar-color:var(--terra) var(--cream2)}
- .hz .card{flex:0 0 min(420px,78vw);scroll-snap-align:start}
- .hz:focus-visible{outline:2px solid var(--terra);outline-offset:-2px}
- .gl .swipe{display:block}
-}
-.card{min-width:0;background:var(--wh);border:1px solid var(--ln);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
-.card .fr{aspect-ratio:1/1.06;overflow:hidden;background:var(--cream2)}
-.card .fr img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
-.card:hover .fr img{transform:scale(1.05)}
-.card .tx{padding:22px 24px 24px;display:flex;flex-direction:column;gap:14px;flex:1;justify-content:space-between}
-.card .no{font-size:11px;letter-spacing:.26em;color:var(--terra);font-weight:700}
-.card h3{font-family:var(--fh);font-weight:600;font-size:21px;margin:6px 0 6px}
-.card p{font-size:13.5px;color:#6f6151}
-
-/* catalog */
-.menu{padding:22px 0 clamp(56px,7vw,94px)}
-.mhead{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:12px}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
-.tab{border:1px solid var(--ln);background:var(--wh);border-radius:999px;padding:10px 22px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;transition:all .3s var(--ease)}
-.tab.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
-.tab:hover{transform:translateY(-2px)}
-.catline{margin:0 0 14px}
-.catline h3{font-family:var(--fh);font-weight:600;font-size:clamp(24px,3vw,32px);display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
-.catline h3 small{font-family:var(--fb);font-size:14px;color:#66584b;letter-spacing:0;font-weight:500}
-.pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.pc{background:var(--wh);border:1px solid var(--ln);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:transform .4s var(--ease),box-shadow .4s}
-.pc:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(46,38,32,.12)}
-.pc .ph{aspect-ratio:1.14/1;overflow:hidden;background:var(--cream2)}
-.pc .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
-.pc:hover .ph img{transform:scale(1.06)}
-.pc .bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
-.pc h4{font-family:var(--fh);font-weight:600;font-size:18.5px;letter-spacing:.01em}
-.pc p{font-size:13px;color:#6f6151;flex:1}
-.pc .ft{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:5px}
-.pc .av{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--terra);font-weight:700}
-.add{background:var(--ink);color:var(--cream);border-radius:999px;padding:10px 20px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;transition:background .3s,transform .3s var(--ease)}
-.add:hover{background:var(--terra);transform:translateY(-2px)}
-.badge{position:absolute;z-index:2;top:9px;left:9px;background:var(--wh);color:var(--ink);border-radius:5px;padding:4px 7px;font-size:11px;font-weight:700;max-width:calc(100% - 18px)}
-.pg.swap .pc{animation:pop .55s var(--ease) both}
-@keyframes pop{from{opacity:0;transform:translateY(18px)}}
-#colecao{scroll-margin-top:96px}
-
-/* bag aside */
-.bag{position:fixed;z-index:70;top:0;right:0;height:100dvh;width:min(430px,94vw);background:var(--wh);box-shadow:-30px 0 80px rgba(46,38,32,.18);transform:translateX(105%);transition:transform .55s var(--ease);display:flex;flex-direction:column;padding:26px 24px}
-.bag.on{transform:none}
-.bh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.bh h3{font-family:var(--fh);font-size:24px;font-weight:600}
-.bh .x{width:38px;height:38px;border:1px solid var(--ln);border-radius:50%;display:grid;place-items:center;font-size:14px;transition:all .3s}
-.bh .x:hover{background:var(--ink);color:var(--cream)}
-.bnote{font-size:12.5px;color:var(--mut);margin-bottom:16px}
-.bl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:4px}
-.ci{display:flex;gap:14px;align-items:center;border:1px solid var(--ln);border-radius:16px;padding:10px}
-.ci .im{width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--cream2);flex:0 0 64px}
-.ci .im img{width:100%;height:100%;object-fit:cover}
-.ci .cn{font-family:var(--fh);font-size:14.5px;font-weight:600}
-.ci .cp{font-size:11.5px;color:var(--mut)}
-.ci .q{display:flex;align-items:center;gap:10px;margin-top:6px}
-.ci .q button{width:24px;height:24px;border:1px solid var(--ln);border-radius:50%;display:grid;place-items:center;font-size:13px}
-.empty{margin:auto;text-align:center;color:var(--mut);font-size:13.5px;display:flex;flex-direction:column;gap:10px;align-items:center}
-.empty svg{width:44px;height:44px;stroke:var(--terra)}
-.bf{border-top:1px solid var(--ln);padding-top:16px;display:flex;flex-direction:column;gap:10px}
-.bf input,.bf textarea{width:100%;border:1px solid var(--ln);border-radius:14px;padding:13px 16px;font:inherit;font-size:14px;background:var(--cream);color:var(--ink);resize:none}
-.bf input:focus,.bf textarea:focus{outline:1px solid var(--terra)}
-.send{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--terra);color:var(--wh);border-radius:999px;padding:16px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;transition:transform .3s var(--ease),box-shadow .3s}
-.send:hover{transform:translateY(-2px);background:var(--terra2);box-shadow:0 14px 30px rgba(194,106,69,.4)}
-.send svg{width:18px;height:18px}
-.scrim{position:fixed;inset:0;z-index:65;background:rgba(46,38,32,.4);opacity:0;pointer-events:none;transition:opacity .4s}
-.scrim.on{opacity:1;pointer-events:auto}
-
-/* fab */
-.fab{position:fixed;z-index:60;left:50%;bottom:22px;transform:translate(-50%,120px);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--cream);border-radius:999px;padding:14px 24px;box-shadow:0 18px 44px rgba(46,38,32,.35);transition:transform .5s var(--ease)}
-.fab.on{transform:translate(-50%,0)}
-.fab b{font-weight:700}
-.fab .go{background:var(--terra);border-radius:999px;padding:8px 16px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
-
-/* visit */
-.visit{scroll-margin-top:108px;background:var(--wh);border-top:1px solid var(--ln);padding:clamp(70px,9vw,120px) 0}
-.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:min(6vw,60px);align-items:center}
-.vgrid h2{font-family:var(--fh);font-weight:500;font-size:clamp(28px,3.6vw,44px);margin:14px 0 18px}
-.vlist{display:flex;flex-direction:column;gap:16px;margin:22px 0 30px}
-.vlist div{display:flex;gap:14px;align-items:flex-start;font-size:14.5px;color:#5c5245}
-.vlist svg{width:18px;height:18px;stroke:var(--terra);flex:0 0 18px;margin-top:2px}
-.vlist b{font-weight:700;color:var(--ink)}
-.vcard{background:var(--cream);border:1px solid var(--ln);border-radius:24px;padding:34px 30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 24px 60px rgba(46,38,32,.08)}
-.vcard .vl{width:96px;height:96px;border-radius:50%;overflow:hidden}
-.vcard .vl img{width:100%;height:100%;object-fit:cover}
-.vcard h3{font-family:var(--fh);font-size:22px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.vcard .script{margin-top:-16px}
-.vcard p{font-size:13.5px;color:var(--mut)}
-
-/* instagram */
-.ig{background:var(--cream2);border-block:1px solid var(--ln);padding:clamp(42px,6vw,76px) 0;scroll-margin-top:110px}
-.igintro{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 20px;margin-bottom:22px}
-.igintro .btn{white-space:nowrap}
-.iggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.8vw,22px)}
-.igcard{display:flex;min-width:0;flex-direction:column;overflow:hidden;background:var(--wh);border:1px solid var(--ln);border-radius:10px}
-.igmedia{display:block;overflow:hidden;position:relative;background:var(--cream);aspect-ratio:1/1.08}
-.igmedia img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
-.igcard:hover img{transform:scale(1.025)}
-.iglabel{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px clamp(8px,1.4vw,16px);font-size:clamp(12px,1.15vw,14px);font-weight:700}
-.iglabel span{color:var(--terra2);white-space:nowrap}
-.reelmark{position:absolute;top:8px;right:8px;background:var(--ink);color:var(--wh);border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700}
-:focus-visible{outline:2px solid var(--terra2);outline-offset:3px}
-
-/* map */
-.map{margin-top:min(6vw,54px);border-radius:20px;overflow:hidden;border:1px solid var(--ln);box-shadow:0 24px 60px rgba(46,38,32,.08)}
-.map iframe{width:100%;height:380px;border:0;display:block}
-.maplink{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);font-weight:700;border-bottom:1.5px solid var(--terra);padding-bottom:2px}
-
-/* footer */
-footer{background:var(--ink);color:rgba(251,246,239,.72);padding:60px 0 40px}
-footer .top2{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center;margin-bottom:30px}
-footer .fb2{font-family:var(--fh);color:var(--cream);font-size:20px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
-footer .fb2 small{display:block;font-family:var(--fs);font-size:26px;letter-spacing:0;text-transform:none;color:var(--terraSoft);font-weight:600}
-footer .soc{display:flex;gap:12px}
-footer .soc a{width:44px;height:44px;border:1px solid rgba(251,246,239,.25);border-radius:50%;display:grid;place-items:center;transition:all .3s}
-footer .soc a:hover{background:var(--terra);border-color:var(--terra);color:var(--wh)}
-footer .soc svg{width:18px;height:18px}
-.note{font-size:12.5px;color:rgba(251,246,239,.5);border-top:1px solid rgba(251,246,239,.14);padding-top:24px;line-height:1.7}
-.note b{color:rgba(251,246,239,.8);font-weight:700}
-
-/* toast */
-.toast{position:fixed;z-index:80;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:var(--cream);border-radius:999px;padding:12px 24px;font-size:13px;opacity:0;pointer-events:none;transition:all .4s var(--ease);display:flex;gap:10px;align-items:center;max-width:88vw;text-align:center}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-.dnote{margin:2px 0 10px;font-size:11.5px;line-height:1.5;color:#8a5a33;background:#f8ecdd;border:1px dashed #dfb98a;border-radius:12px;padding:8px 12px;text-align:center}
-.fab.hide{transform:translate(-50%,140px)}
-
-.toast::before{content:"✦";color:var(--terraSoft)}
-.fly{position:fixed;z-index:85;width:60px;height:60px;border-radius:16px;overflow:hidden;pointer-events:none}
-.fly img{width:100%;height:100%;object-fit:cover}
-
-@media(max-width:1000px){
- .top{flex-wrap:wrap;row-gap:4px;padding:8px min(4vw,44px) 6px}
- .nav{order:3;width:100%;gap:2px;padding:2px 0;overflow-x:auto;scrollbar-width:none}
- .nav::-webkit-scrollbar{display:none}
- .nav a{flex:1 1 auto;text-align:center;white-space:nowrap;padding:7px 4px;font-size:clamp(11px,3.1vw,14px);letter-spacing:0}
- .hero{padding-top:105px}
- .pg{grid-template-columns:repeat(3,minmax(0,1fr))}
- .how .grid{grid-template-columns:1fr}
- .vgrid{grid-template-columns:1fr}
- .iggrid{grid-template-columns:repeat(2,1fr)}
- .map iframe{height:320px}
-}
-@media(max-width:640px){
- .pg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .pc .ph{aspect-ratio:1/1}
- .pc .bd{padding:9px 10px 12px;gap:4px}
- .pc h4{font-size:15px;line-height:1.22}
- .pc p{font-size:12px}
- .pc .av{font-size:10px;letter-spacing:.02em}
- .pc .add{padding:8px 10px;min-height:42px;letter-spacing:0}
- .igintro{margin-bottom:16px}
- .map iframe{height:280px}
- .brand .bt{font-size:12.5px}
- .brand .bt small{font-size:17px}
- .bagbtn span.t{display:none}
- .hero{padding-top:102px}
- .hgrid{grid-template-columns:1fr}
- .hcopy{padding:17px 15px}
- .big{font-size:clamp(25px,7.1vw,34px)}
- .lead{font-size:14px}
- .cta{gap:8px;margin-top:10px}
- .cta .btn{font-size:13px;padding-inline:10px}
- #colecao{scroll-margin-top:103px}
- .hfig{display:none}
- .fab{gap:8px;padding:12px 16px;font-size:12.5px;white-space:nowrap;max-width:calc(100vw - 24px)}
- .fab .go{padding:8px 14px}
-}
-@media(max-width:640px),(max-width:960px) and (pointer:coarse) and (orientation:landscape){
- /* A sacola vira uma tela própria no celular. */
- html:has(.bag.on),body:has(.bag.on){overflow:hidden}
- .bag{inset:0;width:100%;height:100%;height:100dvh;box-shadow:none;overflow-y:auto;overscroll-behavior:contain;
-  padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
- .bh,.bnote,.bf{flex-shrink:0}
- .bh{position:sticky;top:0;background:var(--wh);z-index:1}
- .bh .x{width:44px;height:44px}
- .bl{flex:1 0 auto;overflow:visible;padding:0 0 12px}
- .bf input,.bf textarea{font-size:16px}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation:none!important;transition:none!important}
-}
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <header class="top" id="hd">
-  <a class="brand" href="#top">
+  <a class="brand" href="index.html">
     <span class="bl"><img data-mi="logo" alt="Logo Império Lucena"></span>
     <span class="bt">Império Lucena<small>Acessórios</small></span>
   </a>
@@ -274,25 +23,55 @@ footer .soc svg{width:18px;height:18px}
 </header>
 
 <main id="top">
-<section class="hero">
-  <div class="wrap hgrid">
-    <div class="hcopy">
-      <span class="htag">Galeria Aurora · Olinda</span>
-      <h1 class="big">Semijoias e acessórios</h1>
-      <p class="lead">Escolha suas peças e consulte valores e disponibilidade com a loja.</p>
-      <div class="cta"><a class="btn solid" href="#colecao">Ver coleção</a><a class="btn ghost" href="#visite">Como chegar</a></div>
+<section class="hero2" id="topo" aria-roledescription="carrossel" aria-label="Banners da loja">
+  <div class="slides" id="slides">
+    <div class="slide on" data-slide>
+      <div class="scopy"><span class="stag">Galeria Aurora · Olinda</span><h1 class="sttl">Semijoias e acessórios</h1><p class="stx">Escolha suas peças favoritas e consulte valores e disponibilidade com a loja.</p><div class="cta"><a class="btn solid" href="#destaques">Ver destaques</a><a class="btn ghost" href="#visite">Como chegar</a></div></div>
+      <div class="sfig"><img data-mi="hero" alt="Colares riviera expostos na Império Lucena" width="760" height="950"></div>
     </div>
-    <div class="hfig"><img data-mi="hero" alt="Colares riviera expostos na Império Lucena" width="760" height="950"></div>
+    <div class="slide" data-slide>
+      <div class="scopy"><span class="stag">O brilho da casa</span><h2 class="sttl">Rivieras</h2><p class="stx">Colares, pulseiras e conjuntos com brilho de ponta a ponta, em dourado e prateado.</p><div class="cta"><a class="btn solid" href="categoria.html?c=riviera">Ver rivieras</a></div></div>
+      <div class="sfig"><img data-mi="riviera-ouro-conjunto" alt="Conjunto de riviera dourada"></div>
+    </div>
+    <div class="slide" data-slide>
+      <div class="scopy"><span class="stag">Prontos para presente</span><h2 class="sttl">Conjuntos</h2><p class="stx">Colar, pulseira e brincos já combinando, para acertar sem esforço.</p><div class="cta"><a class="btn solid" href="categoria.html?c=conjuntos">Ver conjuntos</a></div></div>
+      <div class="sfig"><img data-mi="coracao" alt="Conjunto coração dourado"></div>
+    </div>
+    <div class="slide" data-slide>
+      <div class="scopy"><span class="stag">Com a sua letra</span><h2 class="sttl">Anéis</h2><p class="stx">Anéis de gota e o anel inicial, com várias letras disponíveis na loja.</p><div class="cta"><a class="btn solid" href="categoria.html?c=aneis">Ver anéis</a></div></div>
+      <div class="sfig"><img data-mi="aneis-bandeja" alt="Bandeja de anéis"></div>
+    </div>
+  </div>
+  <button class="sarr prev" aria-label="Banner anterior">‹</button>
+  <button class="sarr next" aria-label="Próximo banner">›</button>
+  <div class="sdots" id="sdots"></div>
+</section>
+
+<section class="gl" id="destaques">
+  <div class="wrap head">
+    <div><span class="eyebrow">As mais amadas</span><div class="sh"><h2 id="featT">Destaques<br>da vitrine</h2><p class="swipe">Deslize os destaques para o lado para ver mais peças.</p></div></div>
+  </div>
+  <div class="wrap hz" id="hz" role="region" aria-labelledby="featT" tabindex="0"></div>
+</section>
+
+<section class="best" id="mais-vendidos">
+  <div class="wrap">
+    <div class="bhead rv"><div><span class="eyebrow">Saem rápido</span><div class="sh"><h2>Mais vendidos</h2><p class="swipe" style="display:block;color:var(--mut);font-size:14px;margin-top:8px">As peças que as clientes mais procuram.</p></div></div><span class="taghot">✦ procuradas da loja</span></div>
+    <div class="bgrid" id="best"></div>
   </div>
 </section>
 
-<section class="menu" id="colecao">
-  <div class="wrap">
-    <div class="mhead">
-      <div class="sh"><h2>A coleção</h2></div>
+<section class="catstrip">
+  <div class="wrap" style="text-align:center">
+    <span class="eyebrow rv">A coleção completa</span>
+    <div class="sh rv"><h2 style="font-family:var(--fh);font-weight:500;font-size:clamp(26px,3.2vw,40px);margin-top:10px">Compre por categoria</h2></div>
+    <div class="row">
+      <a class="catpill rv" href="categoria.html?c=riviera"><b>Riviera</b><span>colares, pulseiras e conjuntos</span></a>
+      <a class="catpill rv" href="categoria.html?c=colares"><b>Colares</b><span>do delicado ao statement</span></a>
+      <a class="catpill rv" href="categoria.html?c=conjuntos"><b>Conjuntos</b><span>colar + pulseira + brinco</span></a>
+      <a class="catpill rv" href="categoria.html?c=aneis"><b>Anéis</b><span>inclusive com a sua inicial</span></a>
+      <a class="catpill rv" href="categoria.html?c=brincos"><b>Brincos</b><span>para todos os gostos</span></a>
     </div>
-    <div class="catline"><h3 id="catT">Riviera<small id="catS">Colares, pulseiras e conjuntos</small></h3></div>
-    <div class="pg" id="grid"></div>
   </div>
 </section>
 
@@ -308,16 +87,9 @@ footer .soc svg{width:18px;height:18px}
   </div>
 </section>
 
-<section class="gl" id="destaques">
-  <div class="wrap head">
-    <div><span class="eyebrow">As mais amadas</span><div class="sh"><h2 id="featT">Destaques<br>da vitrine</h2><p class="swipe">Deslize os destaques para o lado para ver mais peças.</p></div></div>
-  </div>
-  <div class="wrap hz" id="hz" role="region" aria-labelledby="featT" tabindex="0"></div>
-</section>
-
 <section class="ig" id="instagram">
   <div class="wrap">
-    <div class="igintro">
+    <div class="igintro rv">
       <div class="sh"><h2>No Instagram</h2><p>@imperiolucenacessorios</p></div>
       <a class="btn ghost" href="https://www.instagram.com/imperiolucenacessorios/" target="_blank" rel="noopener">Ver perfil ↗</a>
     </div>
@@ -403,105 +175,8 @@ footer .soc svg{width:18px;height:18px}
 <script src="img-aneis-par.js"></script>
 <script src="img-aneis-bandeja.js"></script>
 <script src="img-estrela.js"></script>
-<script>
-(function(){
-"use strict";
-var MI=window.MI||{};
-/* >>> NÚMERO DA LOJA: preencher com o WhatsApp da Império Lucena (DDI+DDD+número, só dígitos). Ex.: '5581999999999' */
-var WA='';
-var CATS=[{id:'riviera',n:'Riviera',sub:'Colares, pulseiras e conjuntos'},{id:'colares',n:'Colares',sub:'do delicado ao statement'},{id:'conjuntos',n:'Conjuntos',sub:'colar + pulseira + brinco'},{id:'aneis',n:'Anéis',sub:'inclusive com a sua inicial'},{id:'brincos',n:'Brincos',sub:'para todos os gostos'}];
-var ITEMS=[
-{id:'conjunto-riviera-ouro',c:'riviera',n:'Conjunto Riviera Dourada',d:'Colar e pulseira riviera com brilho intenso, e brincos ponto de luz a combinar.',img:'riviera-ouro-conjunto',b:'O queridinho da loja',av:'Poucas unidades'},
-{id:'riviera-ouro-close',c:'riviera',n:'Riviera Dourada — colar e pulseira',d:'O clássico das rivieras, com brilho de ponta a ponta. Use juntas ou separadas.',img:'riviera-ouro-close',av:'Poucas unidades'},
-{id:'conjunto-riviera-prata',c:'riviera',n:'Conjunto Riviera Prateada',d:'Colar e pulseira riviera na versão prateada, com brincos ponto de luz. Um brilho de festa.',img:'riviera-prata',av:'Poucas unidades'},
-{id:'colar-riviera-bust',c:'riviera',n:'Colar Riviera — ouro ou prata',d:'O colar riviera que veste qualquer decote, nas versões dourada e prateada.',img:'riviera-bust',av:'Dois tons'},
-{id:'colares-delicados',c:'colares',n:'Colares delicados com ponto de cor',d:'Correntes fininhas com detalhes em tons de verde, perfeitas para mix de colares.',img:'colares-delicados',av:'Vários modelos'},
-{id:'colar-verde',c:'colares',n:'Colar de pedras verde-oliva',d:'Corrente prateada com detalhes em tom verde-oliva. Elegante sem esforço.',img:'colar-verde',av:'Poucas unidades'},
-{id:'conjunto-coracao',c:'conjuntos',n:'Conjunto Coração Dourado',d:'Colar e pulseira de elos em formato de coração, com anéis a combinar.',img:'coracao',b:'Veste super bem',av:'Poucas unidades'},
-{id:'conjunto-verde',c:'conjuntos',n:'Conjunto Pedra Verde — colar e brincos',d:'O colar verde-oliva com os brincos combinando: conjunto completo para ocasiões.',img:'conjunto-verde',av:'Conjunto completo'},
-{id:'aneis-par',c:'aneis',n:'Anéis Gota — ouro e prata',d:'Par de anéis em formato de gota, um dourado e um prateado, para usar juntos ou separados.',img:'aneis-par',av:'Consulte tamanhos'},
-{id:'aneis-inicial',c:'aneis',n:'Anel Inicial',d:'O anel domo com a sua letra. Várias iniciais — a loja confirma o tamanho ideal.',img:'aneis-bandeja',b:'Com a sua letra',av:'Consulte tamanhos'},
-{id:'brinco-estrela',c:'brincos',n:'Brinco Estrela do Mar',d:'Estrela do mar dourada em várias cores: escolha a sua.',img:'estrela',b:'Várias cores',av:'Cores variadas'}
-];
-var FEAT=[{id:'conjunto-riviera-ouro',no:'01'},{id:'conjunto-coracao',no:'02'},{id:'conjunto-riviera-prata',no:'03'}];
-function byId(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i]}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function $(i){return document.getElementById(i)}
-var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function paintImgs(root){(root||document).querySelectorAll('img[data-mi]').forEach(function(im){var s=MI[im.getAttribute('data-mi')];if(s&&im.getAttribute('src')!==s)im.src=s})}
-
-/* catálogo: navbar troca o componente */
-function card(i){
-  return '<article class="pc" data-id="'+i.id+'">'+(i.b?'<span class="badge">'+esc(i.b)+'</span>':'')+'<div class="ph"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" loading="lazy" width="600" height="600"></div><div class="bd"><h4>'+esc(i.n)+'</h4><p>'+esc(i.d)+'</p><div class="ft"><span class="av">'+esc(i.av||'Consulte a loja')+'</span><button class="add" data-add="'+i.id+'">Quero esta +</button></div></div></article>';
-}
-$('nav').innerHTML=CATS.map(function(c,i){return '<a href="#colecao" data-cat="'+c.id+'"'+(i===0?' class="on"':'')+'>'+c.n+'</a>'}).join('');
-var cur='';
-function setCat(id,scroll){
-  var c=null,i;for(i=0;i<CATS.length;i++)if(CATS[i].id===id)c=CATS[i];if(!c)return;
-  cur=id;
-  document.querySelectorAll('#nav a').forEach(function(a){var active=a.getAttribute('data-cat')===id;a.classList.toggle('on',active);if(active)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
-  $('catT').firstChild.nodeValue=c.n;$('catS').textContent=c.sub;
-  var g=$('grid');
-  g.innerHTML=ITEMS.filter(function(it){return it.c===id}).map(card).join('');
-  g.querySelectorAll('.pc').forEach(function(p,i){p.style.animationDelay=(i*0.06)+'s'});
-  g.classList.remove('swap');void g.offsetWidth;g.classList.add('swap');
-  paintImgs(g);
-  if(scroll){var y=$('colecao').getBoundingClientRect().top+window.scrollY-$('hd').offsetHeight-8; window.scrollTo({top:y,behavior:reduce?'instant':'smooth'})}
-}
-$('nav').addEventListener('click',function(e){var a=e.target.closest('[data-cat]');if(!a)return;e.preventDefault();setCat(a.getAttribute('data-cat'),true)});
-$('hz').innerHTML=FEAT.map(function(f){var i=byId(f.id);return '<article class="card" data-id="'+i.id+'"><div class="fr"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" width="560" height="560"></div><div class="tx"><div><span class="no">'+f.no+' / 03</span><h3>'+esc(i.n)+'</h3><p>'+esc(i.d)+'</p></div><div><button class="add sm" data-add="'+i.id+'">Quero esta +</button></div></div></article>'}).join('');
-paintImgs();
-setCat(CATS[0].id);
-
-/* seleção */
-var items={};try{items=JSON.parse(localStorage.getItem('il_cart')||'{}')||{}}catch(e){items={}}
-Object.keys(items).forEach(function(k){if(!byId(k))delete items[k]});
-function save(){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}render()}
-function count(){var n=0;for(var k in items)n+=items[k];return n}
-if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){var f=$('fab');if(f)f.classList.toggle('hide',e.isIntersecting)})},{rootMargin:'0px 0px -10% 0px'}).observe(document.querySelector('footer'))}
-var toastT;function toast(t){var el=$('toast');$('toastT').textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2000)}
-function render(){
-  var n=count();
-  $('cartN').textContent=n;$('fabN').textContent=n+(n===1?' item':' itens');
-  $('fab').classList.toggle('on',n>0&&!$('bag').classList.contains('on'));
-  var ids=Object.keys(items);
-  $('bl').innerHTML=ids.length?ids.map(function(k){var i=byId(k);return '<div class="ci"><div class="im">'+(i.img?'<img data-mi="'+i.img+'" alt="">':'')+'</div><div style="flex:1"><div class="cn">'+esc(i.n)+'</div><div class="cp">'+esc(i.av||'')+'</div><div class="q"><button data-q="-1" data-id="'+k+'" aria-label="Menos">−</button><span>'+items[k]+'</span><button data-q="1" data-id="'+k+'" aria-label="Mais">+</button></div></div></div>'}).join(''):'<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><div>Sua seleção está vazia</div>Toque em “Quero esta” nas peças</div>';
-  paintImgs($('bl'));
-}
-function openBag(o){$('bag').classList.toggle('on',o);$('scrim').classList.toggle('on',o);render()}
-$('bagbtn').onclick=function(){openBag(true)};
-$('vbag').onclick=function(){openBag(true)};
-$('bagx').onclick=function(){openBag(false)};
-$('scrim').onclick=function(){openBag(false)};
-$('fabgo').onclick=function(){openBag(true)};
-function flyTo(btn){
-  if(!window.gsap||reduce)return;
-  var host=btn.closest('[data-id]');var im=host&&host.querySelector('img');if(!im||!im.src)return;
-  var r=im.getBoundingClientRect(),t=$('bagbtn').getBoundingClientRect();
-  var f=document.createElement('div');f.className='fly';f.innerHTML='<img alt="">';f.firstChild.src=im.src;document.body.appendChild(f);
-  gsap.set(f,{x:r.left+r.width/2-30,y:r.top+r.height/2-30,scale:r.width>120?1.6:1});
-  gsap.to(f,{x:t.left+t.width/2-30,y:t.top+30,scale:.35,rotate:10,opacity:.4,duration:.8,ease:'power3.inOut',onComplete:function(){f.remove()}});
-}
-function add(id,btn){items[id]=(items[id]||0)+1;save();toast(byId(id).n+' entrou na seleção');var nb=$('cartN');nb.classList.remove('bump');void nb.offsetWidth;nb.classList.add('bump');if(btn)flyTo(btn)}
-document.addEventListener('click',function(e){
-  var a=e.target.closest('[data-add]');if(a){add(a.getAttribute('data-add'),a);return}
-  var q=e.target.closest('[data-q]');if(q){var id=q.getAttribute('data-id');items[id]=(items[id]||0)+(+q.getAttribute('data-q'));if(items[id]<=0)delete items[id];save()}
-});
-$('clr').onclick=function(){items={};save()};
-$('send').onclick=function(){
-  if(!count()){toast('Escolha uma peça primeiro');return}
-  var L=['*Nova seleção - IMPÉRIO LUCENA (site)*',''];
-  Object.keys(items).forEach(function(k){var i=byId(k);L.push(items[k]+'x '+i.n)});
-  L.push('');
-  L.push('Pode confirmar disponibilidade e valores?');
-  var nm=$('cname').value.trim(),ob=$('cobs').value.trim();if(nm)L.push('Nome: '+nm);if(ob)L.push('Obs: '+ob);
-  if(!WA){toast('Prévia: aqui a seleção vai direto para o WhatsApp da loja');return}
-  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
-};
-render();
-
-})();
-</script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="home.js"></script>
 </body>
-       </html>
+</html>
