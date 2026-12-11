@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ld .ct{font-size:11px;letter-spacing:.3em;color:var(--mut)}
 
 /* header */
-.top{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:14px min(4vw,44px);transition:background .4s,box-shadow .4s}
+.top{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:10px min(4vw,44px);transition:background .4s,box-shadow .4s}
 .top.sc{background:rgba(250,245,236,.9);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--ln)}
 .brand{display:flex;align-items:center;gap:12px}
 .brand .bl{width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:0 6px 18px rgba(190,134,41,.35)}
@@ -56,15 +56,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nav a.on{background:var(--bk);color:var(--cr)}
 
 /* hero */
-.hero{min-height:76svh;display:flex;align-items:center;position:relative;padding:132px 0 54px;overflow:hidden}
+.hero{display:flex;align-items:center;position:relative;padding:92px 0 28px;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 78% 30%,rgba(217,169,78,.16),transparent 70%)}
-.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:min(6vw,70px);align-items:center;position:relative}
-.htag{display:inline-block;border:1px solid var(--gd);color:var(--gd);border-radius:999px;padding:8px 18px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:26px}
-.big{font-family:var(--fh);font-weight:500;font-size:clamp(44px,7.2vw,96px);line-height:1.02;letter-spacing:-.01em}
+.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:min(4vw,44px);align-items:center;position:relative}
+.htag{display:inline-block;border:1px solid var(--gd);color:var(--gd);border-radius:999px;padding:7px 16px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:18px}
+.big{font-family:var(--fh);font-weight:500;font-size:clamp(34px,4.6vw,54px);line-height:1.04;letter-spacing:-.01em}
 .big .ln{display:block;overflow:hidden}
 .big .ln>span{display:inline-block}
 .big em{font-family:var(--fs);font-weight:400;color:var(--gd);font-size:1.14em}
-.lead{max-width:44ch;color:#5c4f3a;font-size:clamp(15px,1.3vw,17px);margin:26px 0 34px;font-weight:300}
+.lead{max-width:46ch;color:#5c4f3a;font-size:clamp(14px,1.2vw,15.5px);margin:16px 0 22px;font-weight:300}
 .lead b{font-weight:500;color:var(--bk)}
 .cta{display:flex;gap:14px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:16px 30px;border-radius:999px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;transition:transform .35s var(--ease),box-shadow .35s,background .3s,color .3s}
@@ -72,17 +72,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn.solid:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(190,134,41,.45)}
 .btn.ghost{border:1px solid var(--bk)}
 .btn.ghost:hover{background:var(--bk);color:var(--cr);transform:translateY(-3px)}
-.hfig{position:relative}
-.hfig .frame{position:relative;border-radius:220px 220px 26px 26px;overflow:hidden;box-shadow:0 30px 80px rgba(36,27,14,.25);aspect-ratio:4/5;background:var(--cr2)}
+.hfig{position:relative;max-width:380px;width:100%;margin-left:auto}
+.hfig .frame{position:relative;border-radius:190px 190px 24px 24px;overflow:hidden;box-shadow:0 30px 80px rgba(36,27,14,.25);aspect-ratio:4/3;background:var(--cr2)}
 .hfig .frame img{width:100%;height:100%;object-fit:cover}
-.hfig .ring{position:absolute;right:-26px;bottom:36px;width:128px;height:128px;animation:spin 16s linear infinite}
+.hfig .ring{position:absolute;right:-20px;bottom:22px;width:92px;height:92px;animation:spin 16s linear infinite}
 .hfig .ring text{font-size:8.4px;letter-spacing:.24em;text-transform:uppercase;fill:var(--bk);font-family:var(--fb)}
 .hfig .stamp{position:absolute;left:-24px;top:44px;background:var(--wh);border:1px solid var(--ln);border-radius:18px;padding:14px 20px;box-shadow:0 16px 40px rgba(36,27,14,.12);font-size:12px;letter-spacing:.06em;color:#5c4f3a}
 .hfig .stamp b{display:block;font-family:var(--fh);font-size:17px;color:var(--bk);letter-spacing:.04em}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* marquee */
-.mq{border-block:1px solid var(--ln);padding:16px 0;overflow:hidden;background:var(--wh)}
+.mq{border-block:1px solid var(--ln);padding:13px 0;overflow:hidden;background:var(--wh)}
 .mq .row{display:flex;gap:44px;width:max-content;white-space:nowrap}
 .mq span{font-family:var(--fh);font-size:15px;letter-spacing:.24em;text-transform:uppercase;display:flex;align-items:center;gap:44px}
 .mq span::after{content:"✦";color:var(--gd);font-size:11px}
@@ -125,8 +125,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .card p{font-size:13.5px;color:#5c4f3a;font-weight:300}
 
 /* catalog */
-.menu{padding:clamp(80px,10vw,140px) 0}
-.mhead{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.menu{padding:clamp(40px,5vw,60px) 0 clamp(70px,9vw,110px)}
+.mhead{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:16px}
 .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
 .tab{border:1px solid var(--ln);background:var(--wh);border-radius:999px;padding:10px 22px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;transition:all .3s var(--ease)}
 .tab.on{background:var(--bk);color:var(--cr);border-color:var(--bk)}
@@ -223,13 +223,13 @@ footer .soc svg{width:18px;height:18px}
 .fly img{width:100%;height:100%;object-fit:cover}
 
 @media(max-width:1000px){
- .top{flex-wrap:wrap;row-gap:6px;padding:10px min(4vw,44px) 8px}
- .nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+ .top{flex-wrap:wrap;row-gap:4px;padding:8px min(4vw,44px) 6px}
+ .nav{order:3;width:100%;gap:2px;padding:2px 0;overflow-x:auto;scrollbar-width:none}
  .nav::-webkit-scrollbar{display:none}
- .nav a{white-space:nowrap;padding:9px 15px}
- .hero{min-height:auto;padding-top:170px}
- .hgrid{grid-template-columns:1fr;gap:44px}
- .hfig{max-width:480px;margin-inline:auto;width:100%}
+ .nav a{flex:1 0 auto;text-align:center;white-space:nowrap;padding:8px 6px;font-size:10px;letter-spacing:.05em}
+ .hero{padding-top:118px}
+ .hgrid{grid-template-columns:1fr;gap:28px}
+ .hfig{margin-inline:auto}
  .pg{grid-template-columns:repeat(2,1fr)}
  .how .grid{grid-template-columns:1fr}
  .vgrid{grid-template-columns:1fr}
@@ -238,10 +238,15 @@ footer .soc svg{width:18px;height:18px}
  .pg{grid-template-columns:1fr}
  .brand .bt{font-size:12.5px}
  .bagbtn span.t{display:none}
+ .hero{padding:104px 0 24px}
+ .big{font-size:clamp(30px,8.6vw,38px)}
+ .htag{margin-bottom:14px}
+ .lead{font-size:13.5px;margin:12px 0 18px}
+ .cta{gap:10px}
+ .cta .btn{padding:13px 20px;font-size:11px;flex:1;justify-content:center}
+ .hfig{display:none}
  .fab{gap:8px;padding:12px 16px;font-size:12.5px;white-space:nowrap;max-width:calc(100vw - 24px)}
  .fab .go{padding:8px 14px}
- .hfig .stamp{left:8px;top:18px}
- .hfig .ring{right:6px;bottom:14px;width:100px;height:100px}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
@@ -287,7 +292,15 @@ footer .soc svg{width:18px;height:18px}
 </section>
 
 <div class="mq a" aria-hidden="true"><div class="row" id="r1"><span>Semijoias</span><span>Riviera</span><span>Brincos</span><span>Anéis</span><span>Colares</span><span>Pedido no WhatsApp</span></div></div>
-<div class="mq b" aria-hidden="true"><div class="row" id="r2"><span>Império Lucena</span><span>Galeria Aurora · Olinda</span><span>Entregas disponíveis</span><span>Poucas unidades</span><span>Novidades toda semana</span></div></div>
+<section class="menu" id="colecao">
+  <div class="wrap">
+    <div class="mhead">
+      <div><span class="eyebrow">Escolha e envie</span><div class="sh"><h2>A coleção</h2><p>Modelos em poucas unidades. A loja confirma a disponibilidade no WhatsApp.</p></div></div>
+    </div>
+    <div class="catline"><h3 id="catT">Riviera<small id="catS">as queridinhas</small></h3></div>
+    <div class="pg" id="grid"></div>
+  </div>
+</section>
 
 <section class="how">
   <div class="wrap">
@@ -307,16 +320,6 @@ footer .soc svg{width:18px;height:18px}
       <div><span class="eyebrow">As mais amadas</span><div class="sh"><h2>Destaques<br>da vitrine</h2><p>Arraste a página: as peças queridinhas passam por aqui.</p></div></div>
     </div>
     <div class="hz" id="hz"></div>
-  </div>
-</section>
-
-<section class="menu" id="colecao">
-  <div class="wrap">
-    <div class="mhead">
-      <div><span class="eyebrow">Escolha e envie</span><div class="sh"><h2>A coleção</h2><p>Modelos em poucas unidades. A loja confirma a disponibilidade no WhatsApp.</p></div></div>
-    </div>
-    <div class="catline"><h3 id="catT">Riviera<small id="catS">as queridinhas</small></h3></div>
-    <div class="pg" id="grid"></div>
   </div>
 </section>
 
