@@ -206,6 +206,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .vcard .script{margin-top:-14px}
 .vcard p{font-size:13.5px;color:var(--mut);font-weight:300}
 
+/* instagram */
+.ig{background:var(--cr2);border-top:1px solid var(--ln);padding:clamp(70px,9vw,120px) 0}
+.iggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:34px}
+.igcard{position:relative}
+.igcard iframe{width:100%;height:660px;border:0;border-radius:18px;background:var(--wh);box-shadow:0 14px 40px rgba(36,27,14,.08)}
+.igmore{display:flex;justify-content:center;margin-top:30px}
+
+/* map */
+.map{margin-top:min(6vw,54px);border-radius:22px;overflow:hidden;border:1px solid var(--ln);box-shadow:0 24px 60px rgba(36,27,14,.08)}
+.map iframe{width:100%;height:380px;border:0;display:block}
+.maplink{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gd);font-weight:500;border-bottom:1px solid var(--gd);padding-bottom:2px}
+
 /* footer */
 footer{background:var(--bk);color:rgba(250,245,236,.75);padding:60px 0 40px}
 footer .top2{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center;margin-bottom:30px}
@@ -239,9 +251,14 @@ footer .soc svg{width:18px;height:18px}
  .pg{grid-template-columns:repeat(2,1fr)}
  .how .grid{grid-template-columns:1fr}
  .vgrid{grid-template-columns:1fr}
+ .iggrid{grid-template-columns:repeat(2,1fr)}
+ .map iframe{height:320px}
 }
 @media(max-width:640px){
  .pg{grid-template-columns:1fr}
+ .iggrid{grid-template-columns:1fr}
+ .igcard iframe{height:600px}
+ .map iframe{height:280px}
  .brand .bt{font-size:12.5px}
  .bagbtn span.t{display:none}
  .hero{padding:104px 0 24px}
@@ -327,6 +344,21 @@ footer .soc svg{width:18px;height:18px}
   <div class="wrap hz" id="hz" role="region" aria-labelledby="featT" tabindex="0"></div>
 </section>
 
+<section class="ig" id="instagram">
+  <div class="wrap">
+    <div class="mhead">
+      <div><span class="eyebrow">Direto do Instagram</span><div class="sh"><h2>Novidades do <span style="color:var(--gd)">@imperiolucenacessorios</span></h2><p>Os posts mais recentes da loja, sem sair da vitrine. Toque em um post para abrir no Instagram.</p></div></div>
+    </div>
+    <div class="iggrid">
+      <div class="igcard"><iframe src="https://www.instagram.com/p/DgvefiYirg5/embed/captioned/" loading="lazy" title="Post do Instagram da Império Lucena, 9 de dezembro"></iframe></div>
+      <div class="igcard"><iframe src="https://www.instagram.com/reel/DgsvouaxbFy/embed/captioned/" loading="lazy" title="Reel do Instagram da Império Lucena, 8 de dezembro"></iframe></div>
+      <div class="igcard"><iframe src="https://www.instagram.com/p/DgqM8qUBTxW/embed/captioned/" loading="lazy" title="Post do Instagram da Império Lucena, 7 de dezembro"></iframe></div>
+      <div class="igcard"><iframe src="https://www.instagram.com/p/DginQtZC8Zm/embed/captioned/" loading="lazy" title="Post do Instagram da Império Lucena, 4 de dezembro"></iframe></div>
+    </div>
+    <div class="igmore"><a class="btn ghost mg" href="https://www.instagram.com/imperiolucenacessorios/" target="_blank" rel="noopener">Ver tudo no Instagram</a></div>
+  </div>
+</section>
+
 <section class="visit" id="visite">
   <div class="wrap vgrid">
     <div>
@@ -346,6 +378,12 @@ footer .soc svg{width:18px;height:18px}
       <p>Semijoias e acessórios em poucas unidades por modelo, na Galeria Aurora, em Olinda. Monte sua seleção e envie pelo WhatsApp.</p>
       <button class="btn solid mg" id="vbag">Montar minha seleção</button>
     </div>
+  </div>
+  <div class="wrap">
+    <div class="map">
+      <iframe src="https://maps.google.com/maps?q=Rua%20Benjamin%20Constant%2C%20174%2C%20Olinda%2C%20PE%2C%2053110-270&z=16&output=embed" loading="lazy" title="Mapa: Rua Benjamin Constant, 174, Sítio Novo, Olinda" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+    <a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Rua+Benjamin+Constant+174+Olinda+PE+53110-270" target="_blank" rel="noopener">Abrir rotas no Google Maps</a>
   </div>
 </section>
 </main>
