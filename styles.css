@@ -1,3 +1,4 @@
+
 :root{--terra:#c26a45;--terra2:#a9562f;--terraSoft:#e8a87c;--cream:#fbf6ef;--cream2:#f4ecdf;--wh:#fffdf9;--ink:#2e2620;--mut:#8d7c6a;--ln:#e7dac6;--fh:'Fraunces',Georgia,serif;--fs:'Caveat',cursive;--fb:'Karla',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:auto}
@@ -267,7 +268,7 @@ footer .soc svg{width:18px;height:18px}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 .sarr{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:44px;border-radius:50%;background:var(--wh);border:1px solid var(--ln);display:grid;place-items:center;font-size:22px;line-height:1;color:var(--ink);box-shadow:0 8px 22px rgba(46,38,32,.14);transition:all .3s var(--ease)}
 .sarr:hover{background:var(--ink);color:var(--cream);transform:translateY(-50%) scale(1.06)}
-.sarr.prev{left:max(12px,calc((100vw - 1180px)/2 - 8px))}
+.sarr.prev{left:auto;right:calc(max(12px,(100vw - 1180px)/2 - 8px) + 56px)}
 .sarr.next{right:max(12px,calc((100vw - 1180px)/2 - 8px))}
 .sdots{position:absolute;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px}
 .sdots button{width:26px;height:5px;border-radius:99px;background:rgba(46,38,32,.22);transition:all .4s var(--ease);padding:0}
