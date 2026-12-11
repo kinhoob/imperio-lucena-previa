@@ -8,7 +8,7 @@ var $=ILU.$,esc=ILU.esc,byId=ILU.byId,reduce=ILU.reduce;
 $('hz').innerHTML=IL.FEAT.map(function(f){var i=byId(f.id);return '<article class="card rv" data-id="'+i.id+'"><div class="fr"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" width="560" height="560"></div><div class="tx"><div><span class="no">'+f.no+' / 03</span><h3>'+esc(i.n)+'</h3><p>'+esc(i.d)+'</p></div><div><button class="add sm" data-add="'+i.id+'">Quero esta +</button></div></div></article>'}).join('');
 
 /* mais vendidos (seleção editorial; sem dados de vendas) */
-$('best').innerHTML=IL.BEST.map(function(id){var i=byId(id);var c=Object.assign({},i,{b:'Mais vendido'});return ILU.card(c)}).join('');
+$('best').innerHTML=IL.BEST.map(function(id){var i=byId(id);return ILU.card(i)}).join('');
 ILU.paintImgs();
 
 /* banner rotativo */
