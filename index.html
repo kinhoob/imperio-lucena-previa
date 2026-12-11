@@ -206,6 +206,9 @@ footer .soc svg{width:18px;height:18px}
 /* toast */
 .toast{position:fixed;z-index:80;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--bk);color:var(--cr);border-radius:999px;padding:12px 24px;font-size:13px;opacity:0;pointer-events:none;transition:all .4s var(--ease);display:flex;gap:10px;align-items:center;max-width:88vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.dnote{margin:2px 0 10px;font-size:11.5px;line-height:1.5;color:#8a6a2f;background:#f7ecd4;border:1px dashed #d9b96a;border-radius:12px;padding:8px 12px;text-align:center}
+.fab.hide{transform:translate(-50%,140px)}
+
 .toast::before{content:"✦";color:var(--gd2)}
 .fly{position:fixed;z-index:85;width:60px;height:60px;border-radius:16px;overflow:hidden;pointer-events:none}
 .fly img{width:100%;height:100%;object-fit:cover}
@@ -221,7 +224,7 @@ footer .soc svg{width:18px;height:18px}
  .pg{grid-template-columns:1fr}
  .brand .bt{font-size:12.5px}
  .bagbtn span.t{display:none}
- .fab{gap:8px;padding:12px 16px;font-size:12.5px;white-space:nowrap}
+ .fab{gap:8px;padding:12px 16px;font-size:12.5px;white-space:nowrap;max-width:calc(100vw - 24px)}
  .fab .go{padding:8px 14px}
  .hfig .stamp{left:8px;top:18px}
  .hfig .ring{right:6px;bottom:14px;width:100px;height:100px}
@@ -340,6 +343,7 @@ footer .soc svg{width:18px;height:18px}
   <div class="bf">
     <input class="nm" id="cname" placeholder="Seu nome" autocomplete="name">
     <textarea id="cobs" rows="2" placeholder="Observações (tamanho do anel, cor, entrega...)"></textarea>
+    <p class="dnote">Modo demonstração: o envio direto será ativado quando o WhatsApp da loja for conectado.</p>
     <button class="send" id="send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.5A9.94 9.94 0 1 0 12.04 2zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.5.06-1.13.09-1.82-.12a16 16 0 0 1-1.65-.6c-2.9-1.25-4.78-4.16-4.92-4.35-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.3.58-.37.78-.37h.56c.18 0 .43-.07.67.5.25.6.84 2.05.91 2.2.08.14.12.32.03.5-.1.2-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.16.28.73 1.2 1.56 1.94 1.07.95 1.98 1.25 2.26 1.39.28.14.44.12.6-.07.17-.2.7-.8.9-1.08.18-.28.37-.23.62-.14.26.1 1.63.77 1.9.91.28.14.47.2.54.32.07.1.07.68-.18 1.37z"/></svg>Enviar seleção no WhatsApp</button>
     <button class="tab" id="clr" style="align-self:center">Limpar seleção</button>
   </div>
@@ -385,17 +389,17 @@ var MI=window.MI||{};
 var WA='';
 var CATS=[{id:'riviera',n:'Riviera',sub:'as queridinhas'},{id:'colares',n:'Colares',sub:'do delicado ao statement'},{id:'conjuntos',n:'Conjuntos',sub:'colar + pulseira + brinco'},{id:'aneis',n:'Anéis',sub:'inclusive com a sua inicial'},{id:'brincos',n:'Brincos',sub:'para todos os gostos'}];
 var ITEMS=[
-{id:'conjunto-riviera-ouro',c:'riviera',n:'Conjunto Riviera Dourada',d:'Colar e pulseira riviera cravejados em zircônias, com brincos ponto de luz a combinar. Banho dourado.',img:'riviera-ouro-conjunto',b:'O queridinho da loja',av:'Poucas unidades'},
-{id:'riviera-ouro-close',c:'riviera',n:'Riviera Dourada — colar e pulseira',d:'O clássico das rivieras: zircônias cravejadas uma a uma, em banho dourado. Use juntas ou separadas.',img:'riviera-ouro-close',av:'Poucas unidades'},
-{id:'conjunto-riviera-prata',c:'riviera',n:'Conjunto Riviera Prateada',d:'Colar e pulseira riviera em banho prateado, com brincos ponto de luz. Um brilho de festa.',img:'riviera-prata',av:'Poucas unidades'},
-{id:'colar-riviera-bust',c:'riviera',n:'Colar Riviera — ouro ou prata',d:'O colar riviera que veste qualquer decote. Disponível nos dois banhos.',img:'riviera-bust',av:'Dois banhos'},
-{id:'colares-delicados',c:'colares',n:'Colares delicados com ponto de cor',d:'Correntes fininhas com detalhes em verde e cristal, perfeitos para mix de colares.',img:'colares-delicados',av:'Vários modelos'},
-{id:'colar-verde',c:'colares',n:'Colar de pedras verde-oliva',d:'Banho prateado com pedras em tom verde-oliva cercadas de zircônias. Elegante sem esforço.',img:'colar-verde',av:'Poucas unidades'},
-{id:'conjunto-coracao',c:'conjuntos',n:'Conjunto Coração Dourado',d:'Colar e pulseira de elos em formato de coração, cravejados, com anéis domo a combinar.',img:'coracao',b:'Veste super bem',av:'Poucas unidades'},
-{id:'conjunto-verde',c:'conjuntos',n:'Conjunto Pedra Verde — colar e brincos',d:'O colar de pedras verde-oliva com os brincos combinando: conjunto completo para ocasiões.',img:'conjunto-verde',av:'Conjunto completo'},
-{id:'aneis-par',c:'aneis',n:'Anéis Gota — ouro e prata',d:'Par de anéis cravejados em formato de gota, um em cada banho, para usar juntos ou separados.',img:'aneis-par',av:'Consulte tamanhos'},
-{id:'aneis-inicial',c:'aneis',n:'Anel Inicial cravejado',d:'O anel domo com a sua letra em meio às zircônias. Várias iniciais e tamanhos.',img:'aneis-bandeja',b:'Com a sua letra',av:'Tamanhos 14 a 22'},
-{id:'brinco-estrela',c:'brincos',n:'Brinco Estrela do Mar',d:'Estrela do mar dourada com pedras coloridas: cristal, preto, esmeralda e rosa.',img:'estrela',b:'4 cores',av:'Cores variadas'}
+{id:'conjunto-riviera-ouro',c:'riviera',n:'Conjunto Riviera Dourada',d:'Colar e pulseira riviera com brilho intenso, e brincos ponto de luz a combinar.',img:'riviera-ouro-conjunto',b:'O queridinho da loja',av:'Poucas unidades'},
+{id:'riviera-ouro-close',c:'riviera',n:'Riviera Dourada — colar e pulseira',d:'O clássico das rivieras, com brilho de ponta a ponta. Use juntas ou separadas.',img:'riviera-ouro-close',av:'Poucas unidades'},
+{id:'conjunto-riviera-prata',c:'riviera',n:'Conjunto Riviera Prateada',d:'Colar e pulseira riviera na versão prateada, com brincos ponto de luz. Um brilho de festa.',img:'riviera-prata',av:'Poucas unidades'},
+{id:'colar-riviera-bust',c:'riviera',n:'Colar Riviera — ouro ou prata',d:'O colar riviera que veste qualquer decote, nas versões dourada e prateada.',img:'riviera-bust',av:'Dois tons'},
+{id:'colares-delicados',c:'colares',n:'Colares delicados com ponto de cor',d:'Correntes fininhas com detalhes em tons de verde, perfeitas para mix de colares.',img:'colares-delicados',av:'Vários modelos'},
+{id:'colar-verde',c:'colares',n:'Colar de pedras verde-oliva',d:'Corrente prateada com detalhes em tom verde-oliva. Elegante sem esforço.',img:'colar-verde',av:'Poucas unidades'},
+{id:'conjunto-coracao',c:'conjuntos',n:'Conjunto Coração Dourado',d:'Colar e pulseira de elos em formato de coração, com anéis a combinar.',img:'coracao',b:'Veste super bem',av:'Poucas unidades'},
+{id:'conjunto-verde',c:'conjuntos',n:'Conjunto Pedra Verde — colar e brincos',d:'O colar verde-oliva com os brincos combinando: conjunto completo para ocasiões.',img:'conjunto-verde',av:'Conjunto completo'},
+{id:'aneis-par',c:'aneis',n:'Anéis Gota — ouro e prata',d:'Par de anéis em formato de gota, um dourado e um prateado, para usar juntos ou separados.',img:'aneis-par',av:'Consulte tamanhos'},
+{id:'aneis-inicial',c:'aneis',n:'Anel Inicial',d:'O anel domo com a sua letra. Várias iniciais — a loja confirma o tamanho ideal.',img:'aneis-bandeja',b:'Com a sua letra',av:'Consulte tamanhos'},
+{id:'brinco-estrela',c:'brincos',n:'Brinco Estrela do Mar',d:'Estrela do mar dourada em várias cores: escolha a sua.',img:'estrela',b:'Várias cores',av:'Cores variadas'}
 ];
 var FEAT=[{id:'conjunto-riviera-ouro',no:'01'},{id:'conjunto-coracao',no:'02'},{id:'conjunto-riviera-prata',no:'03'}];
 function byId(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i]}
@@ -425,6 +429,7 @@ var items={};try{items=JSON.parse(localStorage.getItem('il_cart')||'{}')||{}}cat
 Object.keys(items).forEach(function(k){if(!byId(k))delete items[k]});
 function save(){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}render()}
 function count(){var n=0;for(var k in items)n+=items[k];return n}
+if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){var f=$('fab');if(f)f.classList.toggle('hide',e.isIntersecting)})},{rootMargin:'0px 0px -10% 0px'}).observe(document.querySelector('footer'))}
 var toastT;function toast(t){var el=$('toast');$('toastT').textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2000)}
 function render(){
   var n=count();
