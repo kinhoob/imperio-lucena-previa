@@ -49,8 +49,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bagbtn .n.bump{animation:bump .45s var(--ease)}
 @keyframes bump{40%{transform:scale(1.45)}}
 
+/* navbar categorias */
+.nav{display:flex;gap:4px;align-items:center}
+.nav a{padding:10px 16px;border-radius:999px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--bk);transition:background .3s,color .3s}
+.nav a:hover{background:rgba(190,134,41,.14)}
+.nav a.on{background:var(--bk);color:var(--cr)}
+
 /* hero */
-.hero{min-height:100svh;display:flex;align-items:center;position:relative;padding:120px 0 60px;overflow:hidden}
+.hero{min-height:76svh;display:flex;align-items:center;position:relative;padding:132px 0 54px;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 78% 30%,rgba(217,169,78,.16),transparent 70%)}
 .hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:min(6vw,70px);align-items:center;position:relative}
 .htag{display:inline-block;border:1px solid var(--gd);color:var(--gd);border-radius:999px;padding:8px 18px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:26px}
@@ -125,9 +131,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tab{border:1px solid var(--ln);background:var(--wh);border-radius:999px;padding:10px 22px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;transition:all .3s var(--ease)}
 .tab.on{background:var(--bk);color:var(--cr);border-color:var(--bk)}
 .tab:hover{transform:translateY(-2px)}
-.msec{margin-bottom:14px}
-.msec h3{font-family:var(--fh);font-weight:500;font-size:26px;display:flex;align-items:baseline;gap:14px;margin:34px 0 18px}
-.msec h3 small{font-family:var(--fs);font-size:20px;color:var(--gd);letter-spacing:0}
+.catline{margin:0 0 22px}
+.catline h3{font-family:var(--fh);font-weight:500;font-size:clamp(24px,3vw,32px);display:flex;align-items:baseline;gap:14px}
+.catline h3 small{font-family:var(--fs);font-size:21px;color:var(--gd);letter-spacing:0}
 .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .pc{background:var(--wh);border:1px solid var(--ln);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:transform .4s var(--ease),box-shadow .4s}
 .pc:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(36,27,14,.12)}
@@ -142,6 +148,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .add{background:var(--bk);color:var(--cr);border-radius:999px;padding:10px 20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:background .3s,transform .3s var(--ease)}
 .add:hover{background:var(--gd);transform:translateY(-2px)}
 .badge{position:absolute;z-index:2;top:14px;left:14px;background:var(--wh);border:1px solid var(--gd);color:var(--gd);border-radius:999px;padding:6px 14px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
+.pg.swap .pc{animation:pop .55s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(18px)}}
+#colecao{scroll-margin-top:96px}
 
 /* bag aside */
 .bag{position:fixed;z-index:70;top:0;right:0;height:100dvh;width:min(430px,94vw);background:var(--wh);box-shadow:-30px 0 80px rgba(36,27,14,.18);transform:translateX(105%);transition:transform .55s var(--ease);display:flex;flex-direction:column;padding:26px 24px}
@@ -214,6 +223,11 @@ footer .soc svg{width:18px;height:18px}
 .fly img{width:100%;height:100%;object-fit:cover}
 
 @media(max-width:1000px){
+ .top{flex-wrap:wrap;row-gap:6px;padding:10px min(4vw,44px) 8px}
+ .nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+ .nav::-webkit-scrollbar{display:none}
+ .nav a{white-space:nowrap;padding:9px 15px}
+ .hero{min-height:auto;padding-top:170px}
  .hgrid{grid-template-columns:1fr;gap:44px}
  .hfig{max-width:480px;margin-inline:auto;width:100%}
  .pg{grid-template-columns:repeat(2,1fr)}
@@ -248,6 +262,7 @@ footer .soc svg{width:18px;height:18px}
     <span class="bl"><img data-mi="logo" alt="Logo Império Lucena"></span>
     <span class="bt">Império Lucena<small>Acessórios</small></span>
   </a>
+  <nav class="nav" id="nav" aria-label="Categorias"></nav>
   <button class="bagbtn mg" id="bagbtn" aria-label="Abrir seleção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="t">Minha seleção</span><span class="n" id="cartN">0</span></button>
 </header>
 
@@ -273,13 +288,6 @@ footer .soc svg{width:18px;height:18px}
 
 <div class="mq a" aria-hidden="true"><div class="row" id="r1"><span>Semijoias</span><span>Riviera</span><span>Brincos</span><span>Anéis</span><span>Colares</span><span>Pedido no WhatsApp</span></div></div>
 <div class="mq b" aria-hidden="true"><div class="row" id="r2"><span>Império Lucena</span><span>Galeria Aurora · Olinda</span><span>Entregas disponíveis</span><span>Poucas unidades</span><span>Novidades toda semana</span></div></div>
-
-<section class="mani">
-  <div class="wrap">
-    <span class="script">nosso jeito</span>
-    <h2 id="mn">Cada modelo chega em poucas unidades: você escolhe, manda a seleção pelo WhatsApp e a loja separa a peça pra você antes que acabe.</h2>
-  </div>
-</section>
 
 <section class="how">
   <div class="wrap">
@@ -307,8 +315,8 @@ footer .soc svg{width:18px;height:18px}
     <div class="mhead">
       <div><span class="eyebrow">Escolha e envie</span><div class="sh"><h2>A coleção</h2><p>Modelos em poucas unidades. A loja confirma a disponibilidade no WhatsApp.</p></div></div>
     </div>
-    <nav class="tabs" id="tabs"></nav>
-    <div id="msecs"></div>
+    <div class="catline"><h3 id="catT">Riviera<small id="catS">as queridinhas</small></h3></div>
+    <div class="pg" id="grid"></div>
   </div>
 </section>
 
@@ -409,20 +417,28 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 
 function paintImgs(root){(root||document).querySelectorAll('img[data-mi]').forEach(function(im){var s=MI[im.getAttribute('data-mi')];if(s&&im.getAttribute('src')!==s)im.src=s})}
 
-/* catálogo */
-$('tabs').innerHTML=CATS.map(function(c,i){return '<button class="tab'+(i===0?' on':'')+'" data-go="'+c.id+'">'+c.n+'</button>'}).join('');
+/* catálogo: navbar troca o componente */
 function card(i){
   return '<article class="pc" data-id="'+i.id+'">'+(i.b?'<span class="badge">'+esc(i.b)+'</span>':'')+'<div class="ph"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" loading="lazy" width="600" height="600"></div><div class="bd"><h4>'+esc(i.n)+'</h4><p>'+esc(i.d)+'</p><div class="ft"><span class="av">'+esc(i.av||'Consulte a loja')+'</span><button class="add" data-add="'+i.id+'">Quero esta +</button></div></div></article>';
 }
-$('msecs').innerHTML=CATS.map(function(c){return '<section class="msec" id="m-'+c.id+'"><h3>'+c.n+'<small>'+c.sub+'</small></h3><div class="pg">'+ITEMS.filter(function(i){return i.c===c.id}).map(card).join('')+'</div></section>'}).join('');
+$('nav').innerHTML=CATS.map(function(c,i){return '<a href="#colecao" data-cat="'+c.id+'"'+(i===0?' class="on"':'')+'>'+c.n+'</a>'}).join('');
+var cur='';
+function setCat(id,scroll){
+  var c=null,i;for(i=0;i<CATS.length;i++)if(CATS[i].id===id)c=CATS[i];if(!c)return;
+  cur=id;
+  document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-cat')===id)});
+  $('catT').firstChild.nodeValue=c.n;$('catS').textContent=c.sub;
+  var g=$('grid');
+  g.innerHTML=ITEMS.filter(function(it){return it.c===id}).map(card).join('');
+  g.querySelectorAll('.pc').forEach(function(p,i){p.style.animationDelay=(i*0.06)+'s'});
+  g.classList.remove('swap');void g.offsetWidth;g.classList.add('swap');
+  paintImgs(g);
+  if(scroll){var y=$('colecao').getBoundingClientRect().top+window.scrollY-(window.innerWidth<=1000?126:88);if(lenis)lenis.scrollTo(y,{duration:1});else window.scrollTo({top:y,behavior:'smooth'})}
+}
+$('nav').addEventListener('click',function(e){var a=e.target.closest('[data-cat]');if(!a)return;e.preventDefault();setCat(a.getAttribute('data-cat'),true)});
 $('hz').innerHTML=FEAT.map(function(f){var i=byId(f.id);return '<article class="card" data-id="'+i.id+'"><div class="fr"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" width="560" height="560"></div><div class="tx"><div><span class="no">'+f.no+' / 03</span><h3>'+esc(i.n)+'</h3><p>'+esc(i.d)+'</p></div><div><button class="add sm" data-add="'+i.id+'">Quero esta +</button></div></div></article>'}).join('');
 paintImgs();
-
-/* tabs rolam para a categoria */
-$('tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;
-  document.querySelectorAll('#tabs .tab').forEach(function(x){x.classList.toggle('on',x===t)});
-  var el=$('m-'+t.getAttribute('data-go'));if(el){var y=el.getBoundingClientRect().top+window.scrollY-90;if(lenis)lenis.scrollTo(y,{duration:1.1});else window.scrollTo({top:y,behavior:'smooth'})}
-});
+setCat(CATS[0].id);
 
 /* seleção */
 var items={};try{items=JSON.parse(localStorage.getItem('il_cart')||'{}')||{}}catch(e){items={}}
@@ -496,10 +512,7 @@ function finish(){
 if(window.gsap&&window.ScrollTrigger&&!reduce){
   gsap.registerPlugin(ScrollTrigger);
   if(lenis){lenis.on('scroll',ScrollTrigger.update)}
-  gsap.utils.toArray('.msec,.how .step,.vgrid,.vcard').forEach(function(el){gsap.from(el,{y:44,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}})});
-  var mh=$('mn');
-  mh.innerHTML=mh.textContent.split(' ').map(function(w){return '<span class="word"><span>'+w+'</span></span>'}).join(' ');
-  gsap.from('#mn .word>span',{yPercent:110,duration:.7,stagger:.02,ease:'power3.out',scrollTrigger:{trigger:mh,start:'top 80%'}});
+  gsap.utils.toArray('.how .step,.vgrid,.vcard').forEach(function(el){gsap.from(el,{y:44,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}})});
   var hz=$('hz'),pin=$('glpin');
   function setupHz(){
     var dist=hz.scrollWidth-window.innerWidth+60;if(dist<=0)return;
