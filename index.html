@@ -108,14 +108,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .how .eyebrow{color:var(--gd2)}
 .how h2.sec{font-family:var(--fh);font-weight:500;font-size:clamp(28px,3.6vw,42px);margin:14px 0 40px;position:relative}
 
-/* featured pinned horizontal */
-.gl{position:relative;background:var(--cr2)}
-.gl .pin{min-height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:70px 0}
+/* featured: normal page flow and a native mobile rail */
+.gl{position:relative;background:var(--cr2);padding:clamp(56px,7vw,96px) 0}
 .gl .head{margin-bottom:40px;display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .sh h2{font-family:var(--fh);font-weight:500;font-size:clamp(26px,3.2vw,40px);line-height:1.08}
 .sh p{color:var(--mut);font-size:14px;margin-top:8px;font-weight:300}
-.hz{display:flex;gap:26px;padding-inline:max(4vw,calc((100vw - 1180px)/2));will-change:transform}
-.card{flex:0 0 min(420px,78vw);background:var(--wh);border:1px solid var(--ln);border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
+.hz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.gl .swipe{display:none}
+@media(max-width:899px){
+ .hz{display:flex;width:100%;padding:0 4vw 12px;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:4vw;scrollbar-color:var(--gd) var(--cr2)}
+ .hz .card{flex:0 0 min(420px,78vw);scroll-snap-align:start}
+ .hz:focus-visible{outline:2px solid var(--gd);outline-offset:-2px}
+ .gl .swipe{display:block}
+}
+.card{min-width:0;background:var(--wh);border:1px solid var(--ln);border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
 .card .fr{aspect-ratio:1/1.06;overflow:hidden;background:var(--cr2)}
 .card .fr img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
 .card:hover .fr img{transform:scale(1.05)}
@@ -315,12 +321,10 @@ footer .soc svg{width:18px;height:18px}
 </section>
 
 <section class="gl" id="destaques">
-  <div class="pin" id="glpin">
-    <div class="wrap head">
-      <div><span class="eyebrow">As mais amadas</span><div class="sh"><h2>Destaques<br>da vitrine</h2><p>Arraste a página: as peças queridinhas passam por aqui.</p></div></div>
-    </div>
-    <div class="hz" id="hz"></div>
+  <div class="wrap head">
+    <div><span class="eyebrow">As mais amadas</span><div class="sh"><h2 id="featT">Destaques<br>da vitrine</h2><p class="swipe">Deslize os destaques para o lado para ver mais peças.</p></div></div>
   </div>
+  <div class="wrap hz" id="hz" role="region" aria-labelledby="featT" tabindex="0"></div>
 </section>
 
 <section class="visit" id="visite">
@@ -515,13 +519,10 @@ function finish(){
 if(window.gsap&&window.ScrollTrigger&&!reduce){
   gsap.registerPlugin(ScrollTrigger);
   if(lenis){lenis.on('scroll',ScrollTrigger.update)}
-  gsap.utils.toArray('.how .step,.vgrid,.vcard').forEach(function(el){gsap.from(el,{y:44,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}})});
-  var hz=$('hz'),pin=$('glpin');
-  function setupHz(){
-    var dist=hz.scrollWidth-window.innerWidth+60;if(dist<=0)return;
-    gsap.to(hz,{x:-dist,ease:'none',scrollTrigger:{trigger:pin,start:'top top',end:'+='+dist,pin:true,scrub:1,invalidateOnRefresh:true}});
+  if('IntersectionObserver' in window){
+    var reveals=new IntersectionObserver(function(entries,observer){entries.forEach(function(entry){if(!entry.isIntersecting)return;observer.unobserve(entry.target);gsap.from(entry.target,{y:24,opacity:0,duration:.6,ease:'power3.out'})})});
+    document.querySelectorAll('.how .step,.vgrid').forEach(function(el){reveals.observe(el)});
   }
-  setupHz();
   gsap.to('.mq.a .row',{xPercent:-8,ease:'none',scrollTrigger:{trigger:'.mq.a',start:'top bottom',end:'bottom top',scrub:1}});
 }
 })();
