@@ -142,7 +142,7 @@ if($('pdImg'))$('pdImg').addEventListener('click',function(e){
 if($('pdAdd'))$('pdAdd').onclick=function(){
   var r=detailVariant();
   if(!r.ok){toast('Escolha '+r.missing.toLowerCase()+' antes de adicionar');var miss=document.querySelector('#pdOpts [data-opt]');if(miss)miss.focus();return}
-  addKey(pdCur.id,r.v);toast(pdCur.n+' entrou na seleção');bump();flyTo($('pdAdd'));closeDetail();
+  addKey(pdCur.id,r.v);toast('Item adicionado na sacola');bump();flyTo($('pdAdd'));closeDetail();
 };
 
 document.addEventListener('click',function(e){
@@ -150,7 +150,7 @@ document.addEventListener('click',function(e){
   var a=e.target.closest('[data-add]');if(a){
     var id=a.getAttribute('data-add'),i=byId(id);
     if(i&&i.opts&&i.opts.length){openDetail(id);return}
-    addKey(id,'');toast(i.n+' entrou na seleção');bump();flyTo(a);return
+    addKey(id,'');toast('Item adicionado na sacola');bump();flyTo(a);return
   }
   var q=e.target.closest('[data-q]');if(q){var k=q.getAttribute('data-id');if(!items[k])return;items[k].q+=(+q.getAttribute('data-q'));if(items[k].q<=0)delete items[k];save()}
 });
