@@ -2,7 +2,7 @@
 window.IL=(function(){
 "use strict";
 /* >>> NÚMERO DA LOJA: preencher com o WhatsApp da Império Lucena (DDI+DDD+número, só dígitos). Ex.: '5581999999999' */
-var WA='';
+var WA='5581983656583';
 var CATS=[
 {id:'riviera',n:'Riviera',sub:'Colares, pulseiras e conjuntos'},
 {id:'colares',n:'Colares',sub:'do delicado ao statement'},
