@@ -20,8 +20,9 @@ if(nav)nav.querySelectorAll('a').forEach(function(a){
   a.classList.toggle('on',on);
   if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
 });
+var CIMG={riviera:'riviera-ouro-close',colares:'colares-delicados',conjuntos:'coracao',aneis:'aneis-par',brincos:'estrela'};
 $('others').innerHTML=IL.CATS.filter(function(c){return c.id!==cat.id}).map(function(c){
-  return '<a class="catpill" href="categoria.html?c='+c.id+'"><b>'+c.n+'</b><span>'+c.sub+'</span></a>';
+  return '<a class="ccirc" href="categoria.html?c='+c.id+'"><span class="cim"><img data-mi="'+CIMG[c.id]+'" alt="'+c.n+'" loading="lazy"></span><b>'+c.n+'</b></a>';
 }).join('');
 ILU.paintImgs();
 ILU.watchRv();

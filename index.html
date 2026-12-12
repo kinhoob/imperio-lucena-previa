@@ -5,73 +5,83 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Império Lucena | Semijoias &amp; Acessórios (prévia de demonstração)</title>
 <meta name="description" content="Conceito de vitrine digital para a Império Lucena Acessórios, criado como demonstração. Escolha suas peças e envie a seleção pronta pelo WhatsApp.">
-<meta name="theme-color" content="#fbf6ef">
+<meta name="theme-color" content="#fcfaf5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Caveat:wght@500;600;700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <header class="top" id="hd">
-  <a class="brand" href="index.html">
-    <span class="bl"><img data-mi="logo" alt="Logo Império Lucena"></span>
-    <span class="bt">Império Lucena<small>Acessórios</small></span>
-  </a>
+  <div class="trow">
+    <a class="brand" href="index.html">
+      <span class="bl"><img data-mi="logo" alt="Logo Império Lucena"></span>
+      <span class="bt">Império Lucena<small>Acessórios</small></span>
+    </a>
+    <button class="bagbtn mg" id="bagbtn" aria-label="Abrir seleção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="t">Minha seleção</span><span class="n" id="cartN">0</span></button>
+  </div>
   <nav class="nav" id="nav" aria-label="Categorias"></nav>
-  <button class="bagbtn mg" id="bagbtn" aria-label="Abrir seleção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="t">Minha seleção</span><span class="n" id="cartN">0</span></button>
 </header>
 
 <main id="top">
 <section class="hero2" id="topo" aria-roledescription="carrossel" aria-label="Banners da loja">
   <div class="slides" id="slides">
     <div class="slide on" data-slide>
+      <img class="sbg" data-mi="hero" alt="Colares riviera expostos na Império Lucena">
       <div class="scopy"><span class="stag">Galeria Aurora · Olinda</span><h1 class="sttl">Semijoias e acessórios</h1><p class="stx">Escolha suas peças favoritas e consulte valores e disponibilidade com a loja.</p><div class="cta"><a class="btn solid" href="#destaques">Ver destaques</a><a class="btn ghost" href="#visite">Como chegar</a></div></div>
-      <div class="sfig"><img data-mi="hero" alt="Colares riviera expostos na Império Lucena" width="760" height="950"></div>
     </div>
     <div class="slide" data-slide>
+      <img class="sbg" data-mi="riviera-ouro-conjunto" alt="Conjunto de riviera dourada">
       <div class="scopy"><span class="stag">O brilho da casa</span><h2 class="sttl">Rivieras</h2><p class="stx">Colares, pulseiras e conjuntos com brilho de ponta a ponta, em dourado e prateado.</p><div class="cta"><a class="btn solid" href="categoria.html?c=riviera">Ver rivieras</a></div></div>
-      <div class="sfig"><img data-mi="riviera-ouro-conjunto" alt="Conjunto de riviera dourada"></div>
     </div>
     <div class="slide" data-slide>
+      <img class="sbg" data-mi="coracao" alt="Conjunto coração dourado">
       <div class="scopy"><span class="stag">Prontos para presente</span><h2 class="sttl">Conjuntos</h2><p class="stx">Colar, pulseira e brincos já combinando, para acertar sem esforço.</p><div class="cta"><a class="btn solid" href="categoria.html?c=conjuntos">Ver conjuntos</a></div></div>
-      <div class="sfig"><img data-mi="coracao" alt="Conjunto coração dourado"></div>
     </div>
     <div class="slide" data-slide>
+      <img class="sbg" data-mi="aneis-bandeja" alt="Bandeja de anéis">
       <div class="scopy"><span class="stag">Com a sua letra</span><h2 class="sttl">Anéis</h2><p class="stx">Anéis de gota e o anel inicial, com várias letras disponíveis na loja.</p><div class="cta"><a class="btn solid" href="categoria.html?c=aneis">Ver anéis</a></div></div>
-      <div class="sfig"><img data-mi="aneis-bandeja" alt="Bandeja de anéis"></div>
     </div>
   </div>
   <button class="sarr prev" aria-label="Banner anterior">‹</button>
   <button class="sarr next" aria-label="Próximo banner">›</button>
-  <div class="sdots" id="sdots"></div>
+  <div class="sctrl">
+    <div class="sdots" id="sdots"></div>
+    <button class="spause" id="spause" aria-label="Pausar banners" aria-pressed="false"><svg class="ipause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="iplay" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.52.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></button>
+  </div>
 </section>
 
 <section class="gl" id="destaques">
   <div class="wrap head">
-    <div><span class="eyebrow">As mais amadas</span><div class="sh"><h2 id="featT">Destaques<br>da vitrine</h2><p class="swipe">Deslize os destaques para o lado para ver mais peças.</p></div></div>
+    <div><span class="eyebrow">As mais amadas</span><div class="sh"><h2 id="featT">Destaques da vitrine</h2><p class="swipe">Deslize para o lado para ver mais peças.</p></div></div>
+    <div class="harrows"><button class="harr" id="hprev" aria-label="Destaques anteriores">←</button><button class="harr" id="hnext" aria-label="Próximos destaques">→</button></div>
   </div>
   <div class="wrap hz" id="hz" role="region" aria-labelledby="featT" tabindex="0"></div>
 </section>
 
-<section class="best" id="mais-vendidos">
+<section class="catrow">
   <div class="wrap">
-    <div class="bhead rv"><div><span class="eyebrow">Seleção da vitrine</span><div class="sh"><h2>Mais vendidos</h2><p class="swipe" style="display:block;color:var(--mut);font-size:14px;margin-top:8px">Seleção ilustrativa nesta prévia. A loja confirma os campeões de venda.</p></div></div><span class="taghot">✦ seleção ilustrativa</span></div>
-    <div class="bgrid" id="best"></div>
+    <span class="eyebrow rv">A coleção completa</span>
+    <div class="crow">
+      <a class="ccirc rv" href="categoria.html?c=riviera"><span class="cim"><img data-mi="riviera-ouro-close" alt="Rivieras" loading="lazy"></span><b>Riviera</b></a>
+      <a class="ccirc rv" href="categoria.html?c=colares"><span class="cim"><img data-mi="colares-delicados" alt="Colares" loading="lazy"></span><b>Colares</b></a>
+      <a class="ccirc rv" href="categoria.html?c=conjuntos"><span class="cim"><img data-mi="coracao" alt="Conjuntos" loading="lazy"></span><b>Conjuntos</b></a>
+      <a class="ccirc rv" href="categoria.html?c=aneis"><span class="cim"><img data-mi="aneis-par" alt="Anéis" loading="lazy"></span><b>Anéis</b></a>
+      <a class="ccirc rv" href="categoria.html?c=brincos"><span class="cim"><img data-mi="estrela" alt="Brincos" loading="lazy"></span><b>Brincos</b></a>
+    </div>
   </div>
 </section>
 
-<section class="catstrip">
-  <div class="wrap" style="text-align:center">
-    <span class="eyebrow rv">A coleção completa</span>
-    <div class="sh rv"><h2 style="font-family:var(--fh);font-weight:500;font-size:clamp(26px,3.2vw,40px);margin-top:10px">Compre por categoria</h2></div>
-    <div class="row">
-      <a class="catpill rv" href="categoria.html?c=riviera"><b>Riviera</b><span>colares, pulseiras e conjuntos</span></a>
-      <a class="catpill rv" href="categoria.html?c=colares"><b>Colares</b><span>do delicado ao statement</span></a>
-      <a class="catpill rv" href="categoria.html?c=conjuntos"><b>Conjuntos</b><span>colar + pulseira + brinco</span></a>
-      <a class="catpill rv" href="categoria.html?c=aneis"><b>Anéis</b><span>inclusive com a sua inicial</span></a>
-      <a class="catpill rv" href="categoria.html?c=brincos"><b>Brincos</b><span>para todos os gostos</span></a>
-    </div>
+<section class="duo">
+  <a class="tile rv" href="categoria.html?c=riviera"><img data-mi="riviera-prata" alt="Rivieras prateadas" loading="lazy"><span class="tlabel">O brilho da casa<i>Rivieras</i></span></a>
+  <a class="tile rv" href="categoria.html?c=conjuntos"><img data-mi="conjunto-verde" alt="Conjunto de pedra verde" loading="lazy"><span class="tlabel">Prontos para presente<i>Conjuntos</i></span></a>
+</section>
+
+<section class="best" id="mais-vendidos">
+  <div class="wrap">
+    <div class="bhead rv"><div><span class="eyebrow">Seleção da vitrine</span><div class="sh"><h2>Mais vendidos</h2><p class="bsub">Seleção ilustrativa nesta prévia. A loja confirma os campeões de venda.</p></div></div></div>
+    <div class="bgrid" id="best"></div>
   </div>
 </section>
 
@@ -117,8 +127,7 @@
     <div class="vcard">
       <div class="vl"><img data-mi="logo" alt="Logo Império Lucena"></div>
       <h3>Império Lucena</h3>
-      <span class="script">Acessórios</span>
-      <p>Semijoias e acessórios em poucas unidades por modelo, na Galeria Aurora, em Olinda. Monte sua seleção e envie pelo WhatsApp.</p>
+      <p>Semijoias e acessórios na Galeria Aurora, em Olinda. Monte sua seleção e envie pelo WhatsApp.</p>
       <button class="btn solid mg" id="vbag">Montar minha seleção</button>
     </div>
   </div>
@@ -145,13 +154,28 @@
   </div>
 </aside>
 
+<div class="pscrim" id="pscrim"></div>
+<section class="pdetail" id="pdetail" role="dialog" aria-modal="true" aria-labelledby="pdN">
+  <button class="pdx" id="pdx" aria-label="Fechar detalhes">✕</button>
+  <div class="pdmedia"><img id="pdImg" alt=""><span class="pdhint">Toque na foto para ampliar</span></div>
+  <div class="pdinfo">
+    <span class="eyebrow" id="pdCat"></span>
+    <h3 id="pdN"></h3>
+    <p class="pdd" id="pdD"></p>
+    <p class="pdav" id="pdAv"></p>
+    <div class="pdopts" id="pdOpts"></div>
+    <button class="add pda" id="pdAdd">Adicionar à seleção</button>
+    <p class="pdnote">A loja confirma valor e disponibilidade de cada peça no WhatsApp.</p>
+  </div>
+</section>
+
 <div class="fab" id="fab"><span><b id="fabN">0 itens</b> na seleção</span><button class="go" id="fabgo">Enviar</button></div>
 <div class="toast" id="toast"><span id="toastT"></span></div>
 
 <footer>
   <div class="wrap">
     <div class="top2">
-      <div class="fb2">Império Lucena<small>Acessórios</small></div>
+      <div class="fb2"><img data-mi="logo" alt="Logo Império Lucena"><span>Império Lucena<small>Acessórios</small></span></div>
       <div class="soc">
         <a href="https://www.instagram.com/imperiolucenacessorios/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
         <a href="#visite" aria-label="Localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></a>
@@ -179,4 +203,4 @@
 <script src="app.js"></script>
 <script src="home.js"></script>
 </body>
-  </html>
+</html>
