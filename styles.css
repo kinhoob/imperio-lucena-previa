@@ -269,9 +269,9 @@ footer .soc svg{width:17px;height:17px}
 @media(max-width:1000px){
  .top{position:fixed}
  .trow{padding:8px min(4vw,44px) 6px}
- .nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:0 min(4vw,44px) 6px}
+ .nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:0 min(3vw,44px) 6px}
  .nav::-webkit-scrollbar{display:none}
- .nav a{white-space:nowrap;padding:6px 8px;font-size:11px}
+ .nav a{white-space:nowrap;padding:6px 6px;font-size:10.5px;letter-spacing:.08em}
  .hero2{padding-top:99px}
  .slides{height:auto;min-height:0;aspect-ratio:4/3.4;max-height:420px}
  .slide .scopy{left:20px;right:20px;bottom:22px;max-width:none}
