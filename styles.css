@@ -329,3 +329,8 @@ footer .soc svg{width:17px;height:17px}
  .slide.on .stag,.slide.on .sttl,.slide.on .stx,.slide.on .cta{animation:none}
  .rv{opacity:1;transform:none}
 }
+
+
+/* A confirmação é o único elemento fixo no rodapé após adicionar. */
+.fab,.fab.on,.fab.hide{display:none!important}
+.toast{bottom:22px}
