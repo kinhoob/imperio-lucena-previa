@@ -155,13 +155,39 @@ document.addEventListener('click',function(e){
   var q=e.target.closest('[data-q]');if(q){var k=q.getAttribute('data-id');if(!items[k])return;items[k].q+=(+q.getAttribute('data-q'));if(items[k].q<=0)delete items[k];save()}
 });
 if($('clr'))$('clr').onclick=function(){items={};save()};
+
+/* dados da cliente: lembrados no aparelho para o próximo pedido */
+(function(){
+  var c={};try{c=JSON.parse(localStorage.getItem('il_customer')||'{}')||{}}catch(e){c={}}
+  function syncBairro(){var b=$('cbairro');if(b)b.hidden=($('cret').value!=='Entrega')}
+  if($('cname')&&c.n)$('cname').value=c.n;
+  if($('cret')&&c.r)$('cret').value=c.r;
+  if($('cbairro')&&c.b)$('cbairro').value=c.b;
+  syncBairro();
+  if($('cret'))$('cret').onchange=syncBairro;
+})();
 if($('send'))$('send').onclick=function(){
   if(!count()){toast('Escolha uma peça primeiro');return}
-  var L=['*Nova seleção - IMPÉRIO LUCENA (site)*',''];
-  Object.keys(items).forEach(function(k){var e=items[k],i=byId(e.id);L.push(e.q+'x '+i.n+(e.v?' ('+e.v+')':''))});
+  var total=count();
+  var nm=$('cname').value.trim(),ret=$('cret').value,br=$('cbairro').value.trim(),ob=$('cobs').value.trim();
+  try{localStorage.setItem('il_customer',JSON.stringify({n:nm,r:ret,b:br}))}catch(e){}
+  var L=['Olá! Fiz uma seleção no site da *Império Lucena* e quero fechar um pedido.',''];
+  L.push('*MINHA SELEÇÃO ('+total+(total===1?' item':' itens')+')*');
+  var n=0;
+  Object.keys(items).forEach(function(k){
+    var e=items[k],i=byId(e.id);n++;
+    L.push(n+') '+e.q+'x '+i.n);
+    if(e.v)e.v.split('·').forEach(function(p){p=p.trim();if(p)L.push('   - '+p)});
+  });
+  if(nm||ret||br||ob){
+    L.push('');L.push('*MEUS DADOS*');
+    if(nm)L.push('Nome: '+nm);
+    if(ret)L.push('Recebimento: '+ret+(ret==='Entrega'&&br?' - Bairro: '+br:''));
+    else if(br)L.push('Bairro: '+br);
+    if(ob)L.push('Observações: '+ob);
+  }
   L.push('');
-  L.push('Pode confirmar disponibilidade e valores?');
-  var nm=$('cname').value.trim(),ob=$('cobs').value.trim();if(nm)L.push('Nome: '+nm);if(ob)L.push('Obs: '+ob);
+  L.push('Pode me confirmar disponibilidade e valores? Obrigado(a)!');
   if(!WA){toast('Prévia: aqui a seleção vai direto para o WhatsApp da loja');return}
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
 };
