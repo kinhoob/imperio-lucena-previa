@@ -1,5 +1,5 @@
 /* Lógica compartilhada: navbar, sacola, detalhe da peça, toast, animações de entrada. */
-(function(){
+function ILAppBoot(){
 "use strict";
 var IL=window.IL,MI=window.MI||{};
 var CATS=IL.CATS,ITEMS=IL.ITEMS,WA=IL.WA;
@@ -9,15 +9,28 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp
 function $(i){return document.getElementById(i)}
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.ILU={byId:byId,catOf:catOf,esc:esc,$:$,reduce:reduce};
+function brl(v){return (Math.round(v*100)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+window.ILU.brl=brl;
+function priceHtml(i){
+  if(i.promo!=null&&i.price!=null)return '<span class="prw"><s>R$ '+brl(i.price)+'</s><b>R$ '+brl(i.promo)+'</b></span>';
+  if(i.price!=null)return '<span class="prw"><b>R$ '+brl(i.price)+'</b></span>';
+  return '';
+}
+window.ILU.priceHtml=priceHtml;
+function inStock(i){return i.stock!==0}
+window.ILU.inStock=inStock;
 
-function paintImgs(root){(root||document).querySelectorAll('img[data-mi]').forEach(function(im){var s=MI[im.getAttribute('data-mi')];if(s&&im.getAttribute('src')!==s)im.src=s})}
+function paintImgs(root){(root||document).querySelectorAll('img[data-mi]').forEach(function(im){var k=im.getAttribute('data-mi')||'';var s=k.indexOf('http')===0?k:MI[k];if(s&&im.getAttribute('src')!==s)im.src=s})}
 window.ILU.paintImgs=paintImgs;
 
 /* card de produto (usado na home e nas páginas de categoria) */
 window.ILU.card=function(i){
+  var esg=i.stock===0;
   return '<article class="pc rv" data-id="'+i.id+'">'+(i.b?'<span class="badge">'+esc(i.b)+'</span>':'')+
   '<button class="ph" data-open="'+i.id+'" aria-label="Ver detalhes de '+esc(i.n)+'"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" loading="lazy" width="600" height="600"></button>'+
-  '<div class="bd"><button class="nm" data-open="'+i.id+'">'+esc(i.n)+'</button><p>'+esc(i.d)+'</p><div class="ft"><span class="av">'+esc(i.av||'Consulte a loja')+'</span><button class="add" data-add="'+i.id+'">Quero esta</button></div></div></article>';
+  '<div class="bd"><button class="nm" data-open="'+i.id+'">'+esc(i.n)+'</button><p>'+esc(i.d)+'</p><div class="ft">'+
+  (esg?'<span class="av esgotado">Esgotado</span>':(priceHtml(i)||'<span class="av">'+esc(i.av||'Consulte a loja')+'</span>'))+
+  (esg?'':'<button class="add" data-add="'+i.id+'">Quero esta</button>')+'</div></div></article>';
 };
 
 /* navbar: cada categoria abre a própria página */
@@ -90,7 +103,10 @@ function flyTo(btn){
   gsap.to(f,{x:t.left+t.width/2-30,y:t.top+30,scale:.35,rotate:10,opacity:.4,duration:.8,ease:'power3.inOut',onComplete:function(){f.remove()}});
 }
 function bump(){var nb=$('cartN');if(nb){nb.classList.remove('bump');void nb.offsetWidth;nb.classList.add('bump')}}
-function addKey(id,v){var k=id+(v?'|'+v:'');if(items[k])items[k].q++;else items[k]={id:id,q:1,v:v||''};save()}
+function addKey(id,v){var it=byId(id);
+  if(it&&it.stock!=null){var cur=0;Object.keys(items).forEach(function(kk){if(items[kk].id===id)cur+=items[kk].q});
+    if(cur+1>it.stock){toast('Temos só '+it.stock+(it.stock===1?' unidade':' unidades')+' desta peça');return}}
+  var k=id+(v?'|'+v:'');if(items[k])items[k].q++;else items[k]={id:id,q:1,v:v||''};save()}
 
 /* ===== detalhe da peça (foto com zoom + variações) ===== */
 var pdCur=null,pdZoom=false;
@@ -103,7 +119,11 @@ function openDetail(id){
   $('pdCat').textContent=catOf(i).n;
   $('pdN').textContent=i.n;
   $('pdD').textContent=i.d;
-  $('pdAv').textContent=i.av||'Consulte a loja';
+  var avTxt=i.av||'Consulte a loja';
+  if(i.stock!=null&&i.stock>0&&i.stock<=3)avTxt='Só restam '+i.stock+' · '+avTxt;
+  if(i.stock===0){$('pdAv').innerHTML='<span class="esgotado">Esgotado no momento</span>'}
+  else{var ph=priceHtml(i);$('pdAv').innerHTML=ph?ph+'<span class="pdav2">'+esc(avTxt)+'</span>':esc(avTxt)}
+  var pdA=$('pdAdd');if(i.stock===0){pdA.disabled=true;pdA.textContent='Esgotado'}else{pdA.disabled=false;pdA.textContent='Adicionar à sacola'}
   var box=$('pdOpts');
   if(i.opts&&i.opts.length){
     box.innerHTML=i.opts.map(function(o,x){
@@ -152,7 +172,12 @@ document.addEventListener('click',function(e){
     if(i&&i.opts&&i.opts.length){openDetail(id);return}
     addKey(id,'');toast('Item adicionado na sacola');bump();flyTo(a);return
   }
-  var q=e.target.closest('[data-q]');if(q){var k=q.getAttribute('data-id');if(!items[k])return;items[k].q+=(+q.getAttribute('data-q'));if(items[k].q<=0)delete items[k];save()}
+  var q=e.target.closest('[data-q]');if(q){var k=q.getAttribute('data-id');if(!items[k])return;
+    var dq=+q.getAttribute('data-q');
+    if(dq>0){var it2=byId(items[k].id);
+      if(it2&&it2.stock!=null){var tot=0;Object.keys(items).forEach(function(kk){if(items[kk].id===it2.id)tot+=items[kk].q});
+        if(tot+dq>it2.stock){toast('Temos só '+it2.stock+(it2.stock===1?' unidade':' unidades')+' desta peça');return}}}
+    items[k].q+=dq;if(items[k].q<=0)delete items[k];save()}
 });
 if($('clr'))$('clr').onclick=function(){items={};save()};
 
@@ -168,32 +193,53 @@ if($('clr'))$('clr').onclick=function(){items={};save()};
   syncEntrega();
   if($('cret'))$('cret').onchange=syncEntrega;
 })();
-if($('send'))$('send').onclick=function(){
+if($('send'))$('send').onclick=async function(){
   if(!count()){toast('Escolha uma peça para colocar na sacola');return}
   var total=count();
   var nm=$('cname').value.trim(),ret=$('cret').value,rua=$('crua').value.trim(),numero=$('cnumero').value.trim(),br=$('cbairro').value.trim(),ob=$('cobs').value.trim();
   if(ret==='Entrega'&&(!rua||!numero||!br)){toast('Preencha rua, número e bairro para entrega');var missing=!rua?'crua':(!numero?'cnumero':'cbairro');$(missing).focus();return}
   try{localStorage.setItem('il_customer',JSON.stringify({n:nm,r:ret,s:rua,no:numero,b:br}))}catch(e){}
-  var L=['Olá! Montei minha sacola no site da *Império Lucena* e quero fechar um pedido.',''];
+  /* código do pedido: aparece no WhatsApp e no painel da loja */
+  var code='#0000';
+  try{var ab=new Uint8Array(4);crypto.getRandomValues(ab);var CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';code='#'+Array.prototype.map.call(ab,function(b){return CH[b%CH.length]}).join('')}catch(e){code='#'+String(Date.now()).slice(-4)}
+  var L=['✨ *Pedido '+code+' — Império Lucena*',''];
+  L.push('Olá! Montei minha sacola no site da loja e quero fechar este pedido:');
+  L.push('');
   L.push('*MINHA SACOLA ('+total+(total===1?' item':' itens')+')*');
-  var n=0;
+  var n=0,sum=0,allPriced=true,oitems=[];
   Object.keys(items).forEach(function(k){
     var e=items[k],i=byId(e.id);n++;
+    var unit=i.promo!=null?i.promo:i.price;
     L.push(n+') '+e.q+'x '+i.n);
-    if(e.v)e.v.split('·').forEach(function(p){p=p.trim();if(p)L.push('   - '+p)});
+    var det=[];
+    if(e.v)e.v.split('·').forEach(function(p){p=p.trim();if(p)det.push(p)});
+    if(unit!=null){sum+=unit*e.q;det.push('R$ '+brl(unit)+(e.q>1?' cada':''))}else allPriced=false;
+    if(det.length)L.push('   · '+det.join(' · '));
+    oitems.push({product_id:i.id,name:i.n,qty:e.q,variant:e.v||'',price:unit});
   });
+  L.push('');
+  if(allPriced&&n>0)L.push('*Total: R$ '+brl(sum)+'*');
+  else L.push('_A loja confirma o valor de cada peça por aqui._');
   if(nm||ret||rua||numero||br||ob){
     L.push('');L.push('*MEUS DADOS*');
     if(nm)L.push('Nome: '+nm);
     if(ret)L.push('Recebimento: '+ret);
-    if(ret==='Entrega'){if(rua)L.push('Rua: '+rua);if(numero)L.push('Número: '+numero);if(br)L.push('Bairro: '+br)}
+    if(ret==='Entrega'){var end=[rua,numero].filter(Boolean).join(', ');if(br)end+=' — '+br;if(end)L.push('Endereço: '+end)}
     else if(br)L.push('Bairro: '+br);
     if(ob)L.push('Observações: '+ob);
   }
   L.push('');
-  L.push('Pode me confirmar disponibilidade e valores? Obrigado(a)!');
+  L.push('Pedido '+code+' · fico no aguardo da confirmação 😊');
+  var msg=L.join('\n');
+  /* registra no painel da loja; se estiver offline, o WhatsApp abre mesmo assim */
+  if(window.ILDB){
+    try{
+      var payload={code:code,status:'pendente',customer:{name:nm,recebimento:ret,rua:rua,numero:numero,bairro:br,obs:ob},items:oitems,total:(allPriced&&n>0)?Math.round(sum*100)/100:null,message:msg};
+      await Promise.race([window.ILDB.from('orders').insert(payload),new Promise(function(r){setTimeout(r,1800)})]);
+    }catch(e){}
+  }
   if(!WA){toast('Prévia: sua sacola vai direto para o WhatsApp da loja');return}
-  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
+  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank','noopener');
 };
 
 /* reveal on scroll: entradas suaves em cascata */
@@ -216,4 +262,5 @@ window.ILU.watchRv=watchRv;
 paintImgs();
 render();
 watchRv();
-})();
+}
+if(window.ILReady&&window.ILReady.then){window.ILReady.then(function(){ILAppBoot()})}else{ILAppBoot()}

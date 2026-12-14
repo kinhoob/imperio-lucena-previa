@@ -1,5 +1,5 @@
 /* Página de categoria: grade completa da categoria escolhida. */
-(function(){
+function ILCatBoot(){
 "use strict";
 var ILU=window.ILU,IL=window.IL;
 var $=ILU.$,esc=ILU.esc,reduce=ILU.reduce;
@@ -21,9 +21,11 @@ if(nav)nav.querySelectorAll('a').forEach(function(a){
   if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
 });
 var CIMG={riviera:'riviera-ouro-close',colares:'colares-delicados',conjuntos:'coracao',aneis:'aneis-par',brincos:'estrela'};
+IL.CATS.forEach(function(c){if(c.img)CIMG[c.id]=c.img});
 $('others').innerHTML=IL.CATS.filter(function(c){return c.id!==cat.id}).map(function(c){
   return '<a class="ccirc" href="categoria.html?c='+c.id+'"><span class="cim"><img data-mi="'+CIMG[c.id]+'" alt="'+c.n+'" loading="lazy"></span><b>'+c.n+'</b></a>';
 }).join('');
 ILU.paintImgs();
 ILU.watchRv();
-})();
+}
+if(window.ILReady&&window.ILReady.then){window.ILReady.then(function(){ILCatBoot()})}else{ILCatBoot()}

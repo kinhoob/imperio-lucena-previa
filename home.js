@@ -1,5 +1,5 @@
 /* Home: banner rotativo, destaques e mais vendidos. */
-(function(){
+function ILHomeBoot(){
 "use strict";
 var ILU=window.ILU,IL=window.IL;
 var $=ILU.$,esc=ILU.esc,byId=ILU.byId,reduce=ILU.reduce;
@@ -18,7 +18,24 @@ if(hnext)hnext.addEventListener('click',function(){hz.scrollBy({left:hzStep(),be
 $('best').innerHTML=IL.BEST.map(function(id){var i=byId(id);return ILU.card(i)}).join('');
 ILU.paintImgs();
 
-/* banner rotativo */
+/* seções opcionais (painel da loja) */
+if(IL.SHOW&&!IL.SHOW.featured){var sF=$('destaques');if(sF)sF.style.display='none'}
+if(IL.SHOW&&!IL.SHOW.best){var sB=$('mais-vendidos');if(sB)sB.style.display='none'}
+if(!IL.FEAT.length){var sF2=$('destaques');if(sF2)sF2.style.display='none'}
+if(!IL.BEST.length){var sB2=$('mais-vendidos');if(sB2)sB2.style.display='none'}
+
+/* banner rotativo (banners gerenciados pelo painel quando o banco responde) */
+if(IL.BANNERS&&IL.BANNERS.length){
+  $('slides').innerHTML=IL.BANNERS.map(function(b,x){
+    return '<div class="slide'+(x===0?' on':'')+'" data-slide><img class="sbg" data-mi="'+esc(b.img)+'" alt="'+esc(b.title||'Banner da loja')+'"><div class="scopy">'+
+    (b.tag?'<span class="stag">'+esc(b.tag)+'</span>':'')+
+    '<'+(x===0?'h1':'h2')+' class="sttl">'+esc(b.title||'')+'</'+(x===0?'h1':'h2')+'>'+
+    (b.sub?'<p class="stx">'+esc(b.sub)+'</p>':'')+
+    (b.link?'<div class="cta"><a class="btn solid" href="'+esc(b.link)+'">'+esc(b.label||'Ver mais')+'</a></div>':'')+
+    '</div></div>';
+  }).join('');
+  ILU.paintImgs($('slides'));
+}
 var slides=Array.prototype.slice.call(document.querySelectorAll('[data-slide]'));
 var dots=$('sdots');
 if(slides.length){
@@ -54,4 +71,5 @@ if(slides.length){
   play();
 }
 ILU.watchRv();
-})();
+}
+if(window.ILReady&&window.ILReady.then){window.ILReady.then(function(){ILHomeBoot()})}else{ILHomeBoot()}
