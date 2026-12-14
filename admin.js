@@ -543,6 +543,9 @@ function shopHtml(){
   '<input id="swa" inputmode="numeric" value="'+esc(st.whatsapp||'')+'" placeholder="55819...">'+
   '<div class="hint">Com DDI e DDD, só números. Os pedidos da vitrine chegam neste WhatsApp.</div></div>'+
   '<div class="field"><label>Instagram (link)</label><input id="sig" value="'+esc(st.instagram||'')+'" placeholder="https://instagram.com/..."></div>'+
+  '<div class="field"><label>Modo prévia (demonstração)</label>'+
+  '<label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)"><span class="sw"><input type="checkbox" id="sprev"'+(st.preview_mode!=='0'?' checked':'')+'><i></i></span>Site em modo prévia</label>'+
+  '<div class="hint">Ligado: visitantes não enviam pedidos nem dados (só você, logado como admin, testa). Desligue quando a loja for ativada com o WhatsApp oficial.</div></div>'+
   '<div class="field"><label>Seções da home</label>'+
   '<label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);margin-bottom:10px"><span class="sw"><input type="checkbox" id="ssf"'+(st.show_featured!=='0'?' checked':'')+'><i></i></span>Mostrar "Destaques da vitrine"</label>'+
   '<label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)"><span class="sw"><input type="checkbox" id="ssb"'+(st.show_best!=='0'?' checked':'')+'><i></i></span>Mostrar "Mais vendidos"</label></div>'+
@@ -559,6 +562,7 @@ function wireShop(){
     var wa=$('swa').value.replace(/\D/g,'');
     if(wa.length<12){toast('WhatsApp incompleto (use DDI+DDD+número)',true);return}
     var rows=[{key:'whatsapp',value:wa},{key:'instagram',value:$('sig').value.trim()},
+      {key:'preview_mode',value:$('sprev').checked?'1':'0'},
       {key:'show_featured',value:$('ssf').checked?'1':'0'},{key:'show_best',value:$('ssb').checked?'1':'0'}];
     var r=await sb.from('settings').upsert(rows);
     if(r.error){toast('Erro: '+errMsg(r.error),true);return}

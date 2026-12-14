@@ -33,6 +33,14 @@ var load=(async function(){
   IL.SET=S;
   if(S.whatsapp)IL.WA=String(S.whatsapp).replace(/\D/g,'');
   IL.SHOW={featured:S.show_featured!=='0',best:S.show_best!=='0'};
+  IL.PREVIEW=S.preview_mode!=='0';
+  IL.ADMIN=false;
+  if(IL.PREVIEW){
+    try{
+      var sess=await sb.auth.getSession();
+      if(sess.data&&sess.data.session){var ia=await sb.rpc('is_admin');IL.ADMIN=ia.data===true}
+    }catch(e){}
+  }
   return 'db';
 })();
 var timeout=new Promise(function(res){setTimeout(function(){res('local')},6000)});
