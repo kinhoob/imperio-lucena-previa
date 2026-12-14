@@ -38,6 +38,8 @@ async function loadOrders(){
   S.orders=r.data||[];
 }
 function catName(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return S.cats[i].name;return id}
+function banhoTxt(b){return b==='dourado'?'Dourado':b==='prata'?'Prata':(b||'')}
+function clsTxt(p){var t=[];if(p.cor)t.push(p.cor);if(p.banho)t.push(banhoTxt(p.banho));return t.length?' · '+esc(t.join(' · ')):''}
 
 /* ---------- autenticação ---------- */
 async function boot(){
@@ -205,7 +207,7 @@ function prodPriceTxt(p){
 }
 function prodsHtml(){
   var q=S.q.toLowerCase();
-  var list=S.prods.filter(function(p){return !q||p.name.toLowerCase().indexOf(q)>-1});
+  var list=S.prods.filter(function(p){if(!q)return true;return (p.name+' '+(p.cor||'')+' '+banhoTxt(p.banho)).toLowerCase().indexOf(q)>-1});
   var low=S.prods.filter(function(p){return p.stock!=null&&p.stock<=2&&p.active}).length;
   return '<div class="sechead"><h2>Produtos <span style="font-size:13px;color:var(--mut);font-family:var(--fb);font-weight:400">'+S.prods.length+' cadastrados'+(low?' · '+low+' com estoque baixo':'')+'</span></h2>'+
   '<button class="btn solid sm" id="pnew">+ Novo</button></div>'+
@@ -214,7 +216,7 @@ function prodsHtml(){
     return '<div class="card"><div class="orow">'+
     '<span data-edit-p="'+p.id+'">'+thumbHtml(p.img)+'</span>'+
     '<div class="grow" data-edit-p="'+p.id+'"><div class="t1">'+esc(p.name)+(p.active?'':' <span class="pill cancelada">oculto</span>')+(p.sold_out?' <span class="pill pendente">esgotado</span>':'')+'</div>'+
-    '<div class="t2">'+esc(catName(p.category_id))+' · '+prodPriceTxt(p)+'</div></div>'+
+    '<div class="t2">'+esc(catName(p.category_id))+clsTxt(p)+' · '+prodPriceTxt(p)+'</div></div>'+
     (p.stock!=null?'<span class="step'+(p.stock<=2?' low':'')+'"><button data-st="-1" data-p="'+p.id+'" aria-label="Diminuir">−</button><b>'+p.stock+'</b><button data-st="1" data-p="'+p.id+'" aria-label="Aumentar">+</button></span>':'')+
     '<label class="sw" title="Mostrar na vitrine"><input type="checkbox" data-act="'+p.id+'"'+(p.active?' checked':'')+'><i></i></label>'+
     '</div></div>';
@@ -245,7 +247,7 @@ function wireProds(){
 
 /* editor de produto */
 function prodEditor(id){
-  var p=id?null:{id:null,category_id:S.cats[0]&&S.cats[0].id,name:'',description:'',price:null,promo_price:null,stock:null,badge:'',availability:'Consulte disponibilidade',img:'',images:[],opts:[],featured:null,best:false,active:true,sold_out:false};
+  var p=id?null:{id:null,category_id:S.cats[0]&&S.cats[0].id,name:'',description:'',price:null,promo_price:null,stock:null,badge:'',availability:'Consulte disponibilidade',img:'',images:[],opts:[],cor:'',banho:'',featured:null,best:false,active:true,sold_out:false};
   if(id){S.prods.forEach(function(x){if(x.id===id)p=JSON.parse(JSON.stringify(x))})}
   if(!p){toast('Produto não encontrado',true);return}
   var imgs=(p.images&&p.images.length?p.images.slice():[]);
@@ -257,12 +259,16 @@ function prodEditor(id){
   '<div class="field"><label>Nome *</label><input id="pn" value="'+esc(p.name)+'" maxlength="90"></div>'+
   '<div class="frow"><div class="field"><label>Categoria *</label><select id="pc">'+S.cats.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===p.category_id?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select></div>'+
   '<div class="field"><label>Selo (opcional)</label><input id="pb" value="'+esc(p.badge||'')+'" placeholder="Ex.: Várias cores" maxlength="40"></div></div>'+
+  '<div class="frow"><div class="field"><label>Cor</label><input id="pcor" list="ilcores" value="'+esc(p.cor||'')+'" placeholder="Ex.: azul, verde, amarelo" maxlength="30">'+
+  '<datalist id="ilcores"><option value="Azul"></option><option value="Verde"></option><option value="Amarelo"></option><option value="Vermelho"></option><option value="Rosa"></option><option value="Branco"></option><option value="Preto"></option></datalist></div>'+
+  '<div class="field"><label>Banho</label><select id="pbanho"><option value=""'+(p.banho?'':' selected')+'>—</option><option value="dourado"'+(p.banho==='dourado'?' selected':'')+'>Dourado</option><option value="prata"'+(p.banho==='prata'?' selected':'')+'>Prata</option></select>'+
+  '<div class="hint">A mesma cor pode ter banho dourado ou prata.</div></div></div>'+
   '<div class="frow"><div class="field"><label>Preço (R$)</label><input id="pp" inputmode="decimal" placeholder="0,00" value="'+(p.price!=null?brl(p.price):'')+'"></div>'+
   '<div class="field"><label>Preço promocional</label><input id="ppr" inputmode="decimal" placeholder="0,00" value="'+(p.promo_price!=null?brl(p.promo_price):'')+'"></div></div>'+
   '<div class="frow"><div class="field"><label>Estoque</label><input id="pst" inputmode="numeric" placeholder="—" value="'+(p.stock!=null?p.stock:'')+'"><div class="hint">Vazio = sem controle de estoque</div></div>'+
   '<div class="field"><label>Disponibilidade (texto)</label><input id="pav" value="'+esc(p.availability||'')+'" maxlength="60"></div></div>'+
   '<div class="field"><label>Descrição</label><textarea id="pd" rows="3" maxlength="300">'+esc(p.description||'')+'</textarea></div>'+
-  '<div class="field"><label>Variações (letra, tamanho, cor…)</label><div id="popts"></div><button class="btn ghost sm" id="paddopt">+ Adicionar variação</button></div>'+
+  '<div class="field"><label>Variações (letra, tamanho…)</label><div id="popts"></div><button class="btn ghost sm" id="paddopt">+ Adicionar variação</button></div>'+
   '<div class="frow"><div class="field"><label>Destaque da home</label><select id="pft"><option value="">Não</option><option value="1"'+(p.featured===1?' selected':'')+'>Destaque 1</option><option value="2"'+(p.featured===2?' selected':'')+'>Destaque 2</option><option value="3"'+(p.featured===3?' selected':'')+'>Destaque 3</option></select></div>'+
   '<div class="field"><label>Vitrine</label><label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:600"><span class="sw"><input type="checkbox" id="pbest"'+(p.best?' checked':'')+'><i></i></span>Mais vendido</label>'+
   '<label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:600;margin-top:10px"><span class="sw"><input type="checkbox" id="pact"'+(p.active?' checked':'')+'><i></i></span>Visível na vitrine</label>'+
@@ -337,7 +343,7 @@ function wireProdEditor(p,imgs){
     var row={id:pid,category_id:$('pc').value,name:name,description:$('pd').value.trim(),
       price:price,promo_price:promo,stock:stock,badge:$('pb').value.trim()||null,
       availability:$('pav').value.trim()||'Consulte disponibilidade',
-      img:imgs[0]||'',images:imgs,opts:opts,featured:feat,
+      img:imgs[0]||'',images:imgs,opts:opts,cor:$('pcor').value.trim()||null,banho:$('pbanho').value||null,featured:feat,
       best:$('pbest').checked,active:$('pact').checked,sold_out:$('psold').checked,updated_at:new Date().toISOString()};
     var b=$('psave');b.disabled=true;b.textContent='Salvando…';
     try{
