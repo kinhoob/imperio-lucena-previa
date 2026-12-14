@@ -5,7 +5,7 @@ var ILU=window.ILU,IL=window.IL;
 var $=ILU.$,esc=ILU.esc,byId=ILU.byId,reduce=ILU.reduce;
 
 /* destaques (seleção editorial da vitrine) */
-$('hz').innerHTML=IL.FEAT.map(function(f){var i=byId(f.id);return '<article class="card rv" data-id="'+i.id+'"><button class="fr" data-open="'+i.id+'" aria-label="Ver detalhes de '+esc(i.n)+'"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" width="560" height="560"></button><div class="tx"><div><span class="no">'+f.no+' / 03</span><button class="nm" data-open="'+i.id+'"><h3>'+esc(i.n)+'</h3></button><p>'+esc(i.d)+'</p></div><div><button class="add sm" data-add="'+i.id+'">Quero esta</button></div></div></article>'}).join('');
+$('hz').innerHTML=IL.FEAT.map(function(f){var i=byId(f.id);var esg=i.stock===0||i.sold_out;return '<article class="card rv" data-id="'+i.id+'"><button class="fr" data-open="'+i.id+'" aria-label="Ver detalhes de '+esc(i.n)+'"><img data-mi="'+i.img+'" alt="'+esc(i.n)+'" width="560" height="560"></button><div class="tx"><div><span class="no">'+f.no+' / 03</span><button class="nm" data-open="'+i.id+'"><h3>'+esc(i.n)+'</h3></button><p>'+esc(i.d)+'</p></div><div>'+(esg?'<span class="esgotado">Esgotado</span>':'<button class="add sm" data-add="'+i.id+'">Quero esta</button>')+'</div></div></article>'}).join('');
 
 /* setas dos destaques (rolam um card por vez) */
 var hz=$('hz');

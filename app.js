@@ -62,6 +62,17 @@ if(GATED){var bn=document.querySelector('#bag .bnote');if(bn)bn.innerHTML='<b>Pr
 if(IL.PREVIEW&&IL.ADMIN){var bn2=document.querySelector('#bag .bnote');if(bn2)bn2.innerHTML='<b>Modo teste (admin):</b> o pedido de teste é registrado no painel e a mensagem abre no seu WhatsApp.'}
 if(GATED&&$('send'))$('send').innerHTML='Ver demonstração do pedido';
 function count(){var n=0;for(var k in items)n+=items[k].q;return n}
+/* tira da sacola peça que ficou indisponível depois de salva no aparelho (esgotada ou sem estoque) */
+function purgeUnavailable(){
+  var removed=false;
+  Object.keys(items).forEach(function(k){
+    var e=items[k],it=byId(e.id);
+    if(!it||it.sold_out||it.stock===0){delete items[k];removed=true;return}
+    if(it.stock!=null&&e.q>it.stock){e.q=it.stock;removed=true}
+  });
+  if(removed){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}render();toast('Atualizamos sua sacola: uma peça ficou indisponível')}
+  return !removed
+}
 var foot=document.querySelector('footer');
 if('IntersectionObserver' in window&&foot){new IntersectionObserver(function(es){es.forEach(function(e){var f=$('fab');if(f)f.classList.toggle('hide',e.isIntersecting)})},{rootMargin:'0px 0px -10% 0px'}).observe(foot)}
 var toastT;function toast(t){var el=$('toast');if(!el)return;$('toastT').textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2200)}
@@ -91,6 +102,7 @@ document.addEventListener('keydown',function(e){
 });
 
 function openBag(o){
+  if(o)purgeUnavailable();
   $('bag').classList.toggle('on',o);$('scrim').classList.toggle('on',o);render();
   if(o)openTrap($('bag'),$('bagx'));else if(!$('pdetail').classList.contains('on'))closeTrap();
 }
@@ -201,6 +213,7 @@ if($('clr'))$('clr').onclick=function(){items={};save()};
   if($('cret'))$('cret').onchange=syncEntrega;
 })();
 if($('send'))$('send').onclick=async function(){
+  purgeUnavailable();
   if(!count()){toast('Escolha uma peça para colocar na sacola');return}
   if(GATED){demoMessage();return}
   var total=count();
