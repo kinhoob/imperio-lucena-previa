@@ -58,8 +58,8 @@ function save(){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(
 /* modo prévia: visitante não envia dados nem pedidos; só o admin logado testa o fluxo completo */
 var GATED=IL.PREVIEW&&!IL.ADMIN;
 document.body.classList.toggle('il-gated',GATED);
-if(GATED){var bn=$('bnote');if(bn)bn.innerHTML='<b>Prévia de demonstração.</b> Monte a sacola à vontade: nenhum pedido real é registrado nem enviado nesta versão.'}
-if(IL.PREVIEW&&IL.ADMIN){var bn2=$('bnote');if(bn2)bn2.innerHTML='<b>Modo teste (admin):</b> o pedido de teste é registrado no painel e a mensagem abre no seu WhatsApp.'}
+if(GATED){var bn=document.querySelector('#bag .bnote');if(bn)bn.innerHTML='<b>Prévia de demonstração.</b> Monte a sacola à vontade: nenhum pedido real é registrado nem enviado nesta versão.'}
+if(IL.PREVIEW&&IL.ADMIN){var bn2=document.querySelector('#bag .bnote');if(bn2)bn2.innerHTML='<b>Modo teste (admin):</b> o pedido de teste é registrado no painel e a mensagem abre no seu WhatsApp.'}
 if(GATED&&$('send'))$('send').innerHTML='Ver demonstração do pedido';
 function count(){var n=0;for(var k in items)n+=items[k].q;return n}
 var foot=document.querySelector('footer');
