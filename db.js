@@ -31,16 +31,17 @@ var load=(async function(){
   IL.BANNERS=bans.map(function(b){return{img:b.img||'',tag:b.tag||'',title:b.title||'',sub:b.sub||'',link:b.link||'',label:b.link_label||''}});
   var S={};sets.forEach(function(s){S[s.key]=s.value});
   IL.SET=S;
-  if(S.whatsapp)IL.WA=String(S.whatsapp).replace(/\D/g,'');
   IL.SHOW={featured:S.show_featured!=='0',best:S.show_best!=='0'};
   IL.PREVIEW=S.preview_mode!=='0';
   IL.ADMIN=false;
+  IL.WA='';
   if(IL.PREVIEW){
     try{
       var sess=await sb.auth.getSession();
       if(sess.data&&sess.data.session){var ia=await sb.rpc('is_admin');IL.ADMIN=ia.data===true}
     }catch(e){}
   }
+  if((!IL.PREVIEW||IL.ADMIN)&&S.whatsapp)IL.WA=String(S.whatsapp).replace(/\D/g,'');
   return 'db';
 })();
 var timeout=new Promise(function(res){setTimeout(function(){res('local')},6000)});

@@ -1,8 +1,9 @@
 /* Dados da vitrine Império Lucena — compartilhados entre a home e as páginas de categoria. */
 window.IL=(function(){
 "use strict";
-/* >>> NÚMERO DA LOJA: preencher com o WhatsApp da Império Lucena (DDI+DDD+número, só dígitos). Ex.: '5581999999999' */
-var WA='5581983656583';
+/* O número da loja vem do banco (configuração do painel). De propósito NÃO há número neste
+   pacote público: se o banco não responder, a vitrine abre em modo prévia e nada é enviado. */
+var WA='';
 var CATS=[
 {id:'riviera',n:'Riviera',sub:'Colares, pulseiras e conjuntos'},
 {id:'colares',n:'Colares',sub:'do delicado ao statement'},
@@ -28,5 +29,5 @@ var ITEMS=[
 ];
 var FEAT=[{id:'conjunto-riviera-ouro',no:'01'},{id:'conjunto-coracao',no:'02'},{id:'conjunto-riviera-prata',no:'03'}];
 var BEST=['aneis-inicial','colar-riviera-bust','colares-delicados','brinco-estrela'];
-return {WA:WA,CATS:CATS,ITEMS:ITEMS,FEAT:FEAT,BEST:BEST};
+return {WA:WA,CATS:CATS,ITEMS:ITEMS,FEAT:FEAT,BEST:BEST,PREVIEW:true,ADMIN:false};
 })();
