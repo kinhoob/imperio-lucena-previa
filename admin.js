@@ -286,13 +286,14 @@ function renderOpts(p){
   box.querySelectorAll('[data-o-r]').forEach(function(i){i.onchange=function(){var x=+i.getAttribute('data-o-r');p.opts[x].req=i.checked?1:0}});
   box.querySelectorAll('[data-o-x]').forEach(function(b){b.onclick=function(){var x=+b.getAttribute('data-o-x');p.opts.splice(x,1);renderOpts(p)}});
 }
-function renderImgs(imgs){
-  $('pimgs').innerHTML=imgs.length?imgs.map(function(k,x){
+function renderImgs(imgs,tid){
+  var box=$(tid||'pimgs');if(!box)return;
+  box.innerHTML=imgs.length?imgs.map(function(k,x){
     return '<div class="imgcell'+(x===0?' capa':'')+'"><img src="'+imgSrc(k)+'" alt="">'+(x===0?'<span class="tag-capa">Capa</span>':'')+
     '<span class="acts">'+(x>0?'<button data-img-capa="'+x+'" title="Virar capa">★</button>':'')+'<button data-img-x="'+x+'" title="Remover">✕</button></span></div>';
   }).join(''):'<div class="empty" style="padding:18px;grid-column:1/-1">Nenhuma foto ainda</div>';
-  document.querySelectorAll('[data-img-x]').forEach(function(b){b.onclick=function(){imgs.splice(+b.getAttribute('data-img-x'),1);renderImgs(imgs)}});
-  document.querySelectorAll('[data-img-capa]').forEach(function(b){b.onclick=function(){var x=+b.getAttribute('data-img-capa');var k=imgs.splice(x,1)[0];imgs.unshift(k);renderImgs(imgs)}});
+  box.querySelectorAll('[data-img-x]').forEach(function(b){b.onclick=function(){imgs.splice(+b.getAttribute('data-img-x'),1);renderImgs(imgs,tid)}});
+  box.querySelectorAll('[data-img-capa]').forEach(function(b){b.onclick=function(){var x=+b.getAttribute('data-img-capa');var k=imgs.splice(x,1)[0];imgs.unshift(k);renderImgs(imgs,tid)}});
 }
 function wireProdEditor(p,imgs){
   renderImgs(imgs);renderOpts(p);
@@ -431,19 +432,19 @@ function banEditor(id){
   (id?'<div style="height:8px"></div><button class="btn danger full" id="bdel">Excluir banner</button>':''),
   function(){
     var cur=[b.img||''];
-    renderImgs(cur);
+    renderImgs(cur,'bimg');
     window.__banImg=function(){return cur[0]||''};
     $('baddimg').onclick=function(){$('bfile').click()};
     $('bfile').onchange=async function(){
       var f=(this.files||[])[0];if(!f)return;
       toast('Enviando imagem…');
-      try{cur[0]=await uploadImage(f);renderImgs(cur);toast('Imagem no ar ✨')}catch(e){toast('Erro: '+errMsg(e),true)}
+      try{cur[0]=await uploadImage(f);renderImgs(cur,'bimg');toast('Imagem no ar ✨')}catch(e){toast('Erro: '+errMsg(e),true)}
       this.value='';
     };
     $('bpickmi').onclick=function(){
       var keys=Object.keys(MI).filter(function(k){return k!=='logo'});
       openModal('Fotos do site','<div class="mipick">'+keys.map(function(k){return '<button data-mi-pick="'+esc(k)+'"><img src="'+MI[k]+'" alt="'+esc(k)+'" loading="lazy"></button>'}).join('')+'</div>',function(){
-        document.querySelectorAll('[data-mi-pick]').forEach(function(bt){bt.onclick=function(){cur[0]=bt.getAttribute('data-mi-pick');renderImgs(cur);closeModal()}});
+        document.querySelectorAll('[data-mi-pick]').forEach(function(bt){bt.onclick=function(){cur[0]=bt.getAttribute('data-mi-pick');renderImgs(cur,'bimg');closeModal()}});
       },true);
     };
     $('bsave').onclick=async function(){
@@ -506,11 +507,11 @@ function catEditor(id){
   (id?'<div style="height:8px"></div><button class="btn danger full" id="cdel">Excluir categoria</button>':''),
   function(){
     var cur=[c.img||''];
-    renderImgs(cur);
+    renderImgs(cur,'cimg');
     $('cpickmi').onclick=function(){
       var keys=Object.keys(MI).filter(function(k){return k!=='logo'});
       openModal('Fotos do site','<div class="mipick">'+keys.map(function(k){return '<button data-mi-pick="'+esc(k)+'"><img src="'+MI[k]+'" alt="'+esc(k)+'" loading="lazy"></button>'}).join('')+'</div>',function(){
-        document.querySelectorAll('[data-mi-pick]').forEach(function(bt){bt.onclick=function(){cur[0]=bt.getAttribute('data-mi-pick');renderImgs(cur);closeModal()}});
+        document.querySelectorAll('[data-mi-pick]').forEach(function(bt){bt.onclick=function(){cur[0]=bt.getAttribute('data-mi-pick');renderImgs(cur,'cimg');closeModal()}});
       },true);
     };
     $('csave').onclick=async function(){
