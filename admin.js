@@ -213,7 +213,7 @@ function prodsHtml(){
   (list.length?list.map(function(p){
     return '<div class="card"><div class="orow">'+
     '<span data-edit-p="'+p.id+'">'+thumbHtml(p.img)+'</span>'+
-    '<div class="grow" data-edit-p="'+p.id+'"><div class="t1">'+esc(p.name)+(p.active?'':' <span class="pill cancelada">oculto</span>')+'</div>'+
+    '<div class="grow" data-edit-p="'+p.id+'"><div class="t1">'+esc(p.name)+(p.active?'':' <span class="pill cancelada">oculto</span>')+(p.sold_out?' <span class="pill pendente">esgotado</span>':'')+'</div>'+
     '<div class="t2">'+esc(catName(p.category_id))+' · '+prodPriceTxt(p)+'</div></div>'+
     (p.stock!=null?'<span class="step'+(p.stock<=2?' low':'')+'"><button data-st="-1" data-p="'+p.id+'" aria-label="Diminuir">−</button><b>'+p.stock+'</b><button data-st="1" data-p="'+p.id+'" aria-label="Aumentar">+</button></span>':'')+
     '<label class="sw" title="Mostrar na vitrine"><input type="checkbox" data-act="'+p.id+'"'+(p.active?' checked':'')+'><i></i></label>'+
@@ -245,7 +245,7 @@ function wireProds(){
 
 /* editor de produto */
 function prodEditor(id){
-  var p=id?null:{id:null,category_id:S.cats[0]&&S.cats[0].id,name:'',description:'',price:null,promo_price:null,stock:null,badge:'',availability:'Consulte disponibilidade',img:'',images:[],opts:[],featured:null,best:false,active:true};
+  var p=id?null:{id:null,category_id:S.cats[0]&&S.cats[0].id,name:'',description:'',price:null,promo_price:null,stock:null,badge:'',availability:'Consulte disponibilidade',img:'',images:[],opts:[],featured:null,best:false,active:true,sold_out:false};
   if(id){S.prods.forEach(function(x){if(x.id===id)p=JSON.parse(JSON.stringify(x))})}
   if(!p){toast('Produto não encontrado',true);return}
   var imgs=(p.images&&p.images.length?p.images.slice():[]);
@@ -265,7 +265,9 @@ function prodEditor(id){
   '<div class="field"><label>Variações (letra, tamanho, cor…)</label><div id="popts"></div><button class="btn ghost sm" id="paddopt">+ Adicionar variação</button></div>'+
   '<div class="frow"><div class="field"><label>Destaque da home</label><select id="pft"><option value="">Não</option><option value="1"'+(p.featured===1?' selected':'')+'>Destaque 1</option><option value="2"'+(p.featured===2?' selected':'')+'>Destaque 2</option><option value="3"'+(p.featured===3?' selected':'')+'>Destaque 3</option></select></div>'+
   '<div class="field"><label>Vitrine</label><label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:600"><span class="sw"><input type="checkbox" id="pbest"'+(p.best?' checked':'')+'><i></i></span>Mais vendido</label>'+
-  '<label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:600;margin-top:10px"><span class="sw"><input type="checkbox" id="pact"'+(p.active?' checked':'')+'><i></i></span>Visível na vitrine</label></div></div>'+
+  '<label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:600;margin-top:10px"><span class="sw"><input type="checkbox" id="pact"'+(p.active?' checked':'')+'><i></i></span>Visível na vitrine</label>'+
+  '<label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:600;margin-top:10px"><span class="sw"><input type="checkbox" id="psold"'+(p.sold_out?' checked':'')+'><i></i></span>Esgotado</label>'+
+  '<div class="hint" style="margin-top:2px">Peça esgotada aparece com o selo "Esgotado" na vitrine e não dá para colocar na sacola, mesmo tendo estoque. Para sumir com a peça da vitrine, use "Visível na vitrine".</div></div></div>'+
   '<button class="btn gold full" id="psave">'+(id?'Salvar alterações':'Cadastrar produto')+'</button>'+
   (id?'<div style="height:8px"></div><button class="btn danger full" id="pdel">Excluir produto</button>':''),
   function(){wireProdEditor(p,imgs)});
@@ -336,7 +338,7 @@ function wireProdEditor(p,imgs){
       price:price,promo_price:promo,stock:stock,badge:$('pb').value.trim()||null,
       availability:$('pav').value.trim()||'Consulte disponibilidade',
       img:imgs[0]||'',images:imgs,opts:opts,featured:feat,
-      best:$('pbest').checked,active:$('pact').checked,updated_at:new Date().toISOString()};
+      best:$('pbest').checked,active:$('pact').checked,sold_out:$('psold').checked,updated_at:new Date().toISOString()};
     var b=$('psave');b.disabled=true;b.textContent='Salvando…';
     try{
       if(feat!=null)await sb.from('products').update({featured:null}).eq('featured',feat).neq('id',pid);
