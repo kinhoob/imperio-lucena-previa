@@ -32,11 +32,12 @@ main{display:flex;flex-direction:column}
 
 /* banner rotativo full-bleed */
 .hero2{position:relative;padding-top:106px;background:var(--ink);overflow:hidden}
+.preview-note{margin:0;padding:8px 16px;background:#f5e9d0;color:#453218;text-align:center;font-size:12.5px;line-height:1.35;font-weight:700}
 .slides{position:relative;height:min(64vh,540px);min-height:360px}
 .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s var(--ease),visibility 0s linear .8s;pointer-events:none}
 .slide.on{opacity:1;visibility:visible;transition:opacity .8s var(--ease);pointer-events:auto;z-index:2}
 .slide .sbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(24,18,10,.62),rgba(24,18,10,.05) 55%)}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(24,18,10,.85),rgba(24,18,10,.34) 38%,rgba(24,18,10,.05) 68%)}
 .slide .scopy{position:absolute;z-index:3;left:min(5vw,64px);right:min(5vw,64px);bottom:clamp(28px,5vh,54px);color:#fdfaf3;max-width:560px}
 .slide .stag{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;color:var(--goldSoft)}
 .slide .sttl{font-family:var(--fh);font-weight:500;font-size:clamp(28px,3.6vw,48px);line-height:1.1;letter-spacing:-.02em;margin-top:8px}
@@ -275,11 +276,16 @@ footer .soc svg{width:17px;height:17px}
  .nav a{white-space:nowrap;padding:6px 6px;font-size:10.5px;letter-spacing:.08em}
  .hero2{padding-top:99px}
  .slides{height:auto;min-height:0;aspect-ratio:4/3.4;max-height:420px}
- .slide .scopy{left:20px;right:20px;bottom:22px;max-width:none}
+ .slide .scopy{left:20px;right:20px;bottom:62px;max-width:none}
  .slide .sttl{font-size:clamp(24px,6.4vw,34px)}
  .slide .stx{display:none}
  .sarr{display:none}
- .sctrl{right:16px;bottom:14px}
+ .sctrl{right:16px;bottom:8px;gap:8px}
+ .sdots{gap:0}
+ .sdots button,.sdots button.on{width:34px;height:44px;background:none;display:grid;place-items:center}
+ .sdots button::after{content:"";width:18px;height:3px;border-radius:99px;background:rgba(253,250,243,.66)}
+ .sdots button.on::after{width:28px;background:var(--goldSoft)}
+ .spause{width:44px;height:44px}
  .pg{grid-template-columns:repeat(3,minmax(0,1fr))}
  .how .grid{grid-template-columns:1fr}
  .vgrid{grid-template-columns:1fr}
