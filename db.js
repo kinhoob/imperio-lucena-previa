@@ -24,7 +24,8 @@ var load=(async function(){
       av:p.availability||'Consulte a loja',img:p.img||'',opts:p.opts||[],
       price:p.price!=null?Number(p.price):null,
       promo:p.promo_price!=null?Number(p.promo_price):null,
-      stock:p.stock,sold_out:!!p.sold_out,images:p.images||[],featured:p.featured,best:!!p.best};
+      stock:p.stock,sold_out:!!p.sold_out,images:p.images||[],featured:p.featured,best:!!p.best,
+      sales_count:p.sales_count==null?0:Number(p.sales_count)};
   });
   IL.FEAT=IL.ITEMS.filter(function(it){return it.featured!=null}).sort(function(a,b){return a.featured-b.featured}).map(function(it,x){return{id:it.id,no:NO[x]||('0'+(x+1))}});
   IL.BEST=IL.ITEMS.filter(function(it){return it.best}).map(function(it){return it.id});
