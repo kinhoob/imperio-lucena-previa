@@ -14,15 +14,17 @@ var hprev=$('hprev'),hnext=$('hnext');
 if(hprev)hprev.addEventListener('click',function(){hz.scrollBy({left:-hzStep(),behavior:reduce?'auto':'smooth'})});
 if(hnext)hnext.addEventListener('click',function(){hz.scrollBy({left:hzStep(),behavior:reduce?'auto':'smooth'})});
 
-/* mais vendidos (seleção editorial; sem dados de vendas) */
-$('best').innerHTML=IL.BEST.map(function(id){var i=byId(id);return ILU.card(i)}).join('');
+/* mais vendidos: só pedidos/vendas reais cadastrados, sem seleção ilustrativa */
+var actualBest=IL.ITEMS.filter(function(i){return Number(i.sales_count)>0;});
+actualBest.sort(function(a,b){return Number(b.sales_count)-Number(a.sales_count);});
+$('best').innerHTML=actualBest.map(function(i){return ILU.card(i)}).join('');
 ILU.paintImgs();
 
 /* seções opcionais (painel da loja) */
 if(IL.SHOW&&!IL.SHOW.featured){var sF=$('destaques');if(sF)sF.style.display='none'}
 if(IL.SHOW&&!IL.SHOW.best){var sB=$('mais-vendidos');if(sB)sB.style.display='none'}
 if(!IL.FEAT.length){var sF2=$('destaques');if(sF2)sF2.style.display='none'}
-if(!IL.BEST.length){var sB2=$('mais-vendidos');if(sB2)sB2.style.display='none'}
+if(!actualBest.length){var sB2=$('mais-vendidos');if(sB2)sB2.style.display='none'}
 
 /* The homepage carousel is limited to the two approved campaign banners. */
 var container=$('slides');
