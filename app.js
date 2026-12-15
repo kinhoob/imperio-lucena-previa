@@ -33,11 +33,13 @@ window.ILU.card=function(i){
   (esg?'':'<button class="add" data-add="'+i.id+'">Quero esta</button>')+'</div></div></article>';
 };
 
-/* navbar: cada categoria abre a própria página */
+/* navbar: categorias e acesso ao catálogo completo */
 var nav=$('nav');
 if(nav){
   var curCat=document.body.getAttribute('data-cat')||'';
-  nav.innerHTML='<a href="index.html" data-cat="">Início</a>'+CATS.map(function(c){
+  var isAll=location.pathname.replace(/\/+$/,'').split('/').pop()==='todos.html';
+  nav.innerHTML='<a href="index.html" data-cat="">Início</a>'+
+    '<a href="todos.html"'+(isAll?' class="on" aria-current="page"':'')+'>Todos os produtos</a>'+CATS.map(function(c){
     return '<a href="categoria.html?c='+c.id+'" data-cat="'+c.id+'"'+(c.id===curCat?' class="on" aria-current="true"':'')+'>'+c.n+'</a>';
   }).join('');
 }
