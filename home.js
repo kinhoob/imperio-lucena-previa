@@ -24,9 +24,6 @@ if(IL.SHOW&&!IL.SHOW.best){var sB=$('mais-vendidos');if(sB)sB.style.display='non
 if(!IL.FEAT.length){var sF2=$('destaques');if(sF2)sF2.style.display='none'}
 if(!IL.BEST.length){var sB2=$('mais-vendidos');if(sB2)sB2.style.display='none'}
 
-var previewNote=$('heroPreview');
-if(previewNote)previewNote.hidden=IL.PREVIEW===false;
-
 /* banner rotativo (banners gerenciados pelo painel quando o banco responde) */
 if(IL.BANNERS&&IL.BANNERS.length){
   $('slides').innerHTML=IL.BANNERS.map(function(b,x){

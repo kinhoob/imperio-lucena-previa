@@ -55,12 +55,14 @@ var items={};try{items=JSON.parse(localStorage.getItem('il_cart')||'{}')||{}}cat
   if(ch){items=fixed;try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}}
 })();
 function save(){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}render()}
-/* modo prévia: visitante não envia dados nem pedidos; só o admin logado testa o fluxo completo */
-var GATED=IL.PREVIEW&&!IL.ADMIN;
+/* Sem WhatsApp confirmado ou catálogo disponível, não registre pedidos. */
+var GATED=!WA||(IL.PREVIEW&&!IL.ADMIN);
 document.body.classList.toggle('il-gated',GATED);
-if(GATED){var bn=document.querySelector('#bag .bnote');if(bn)bn.innerHTML='<b>Prévia de demonstração.</b> Monte a sacola à vontade: nenhum pedido real é registrado nem enviado nesta versão.'}
-if(IL.PREVIEW&&IL.ADMIN){var bn2=document.querySelector('#bag .bnote');if(bn2)bn2.innerHTML='<b>Modo teste (admin):</b> o pedido de teste é registrado no painel e a mensagem abre no seu WhatsApp.'}
-if(GATED&&$('send'))$('send').innerHTML='Ver demonstração do pedido';
+if(GATED){
+  var bn=document.querySelector('#bag .bnote');
+  if(bn)bn.textContent='O envio pelo WhatsApp está temporariamente indisponível. Você ainda pode montar sua sacola.';
+  if($('send')){$('send').textContent='Envio indisponível';$('send').disabled=true}
+}
 function count(){var n=0;for(var k in items)n+=items[k].q;return n}
 /* tira da sacola peça que ficou indisponível depois de salva no aparelho (esgotada ou sem estoque) */
 function purgeUnavailable(){
@@ -215,7 +217,7 @@ if($('clr'))$('clr').onclick=function(){items={};save()};
 if($('send'))$('send').onclick=async function(){
   purgeUnavailable();
   if(!count()){toast('Escolha uma peça para colocar na sacola');return}
-  if(GATED){demoMessage();return}
+  if(GATED)return
   var total=count();
   var nm=$('cname').value.trim(),ret=$('cret').value,rua=$('crua').value.trim(),numero=$('cnumero').value.trim(),br=$('cbairro').value.trim(),ob=$('cobs').value.trim();
   if(ret==='Entrega'&&(!rua||!numero||!br)){toast('Preencha rua, número e bairro para entrega');var missing=!rua?'crua':(!numero?'cnumero':'cbairro');$(missing).focus();return}
@@ -259,36 +261,8 @@ if($('send'))$('send').onclick=async function(){
       await Promise.race([window.ILDB.from('orders').insert(payload),new Promise(function(r){setTimeout(r,1800)})]);
     }catch(e){}
   }
-  if(!WA){toast('Prévia: sua sacola vai direto para o WhatsApp da loja');return}
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank','noopener');
 };
-
-/* demonstração da mensagem para visitantes (prévia): texto de exemplo, sem envio e sem registro */
-function demoMessage(){
-  var L=['✨ *Pedido #DEMO — Império Lucena*',''];
-  L.push('Olá! Montei minha sacola no site da loja e quero fechar este pedido:');
-  L.push('');
-  var n=0,sum=0,allPriced=true;
-  L.push('*MINHA SACOLA ('+count()+(count()===1?' item':' itens')+')*');
-  Object.keys(items).forEach(function(k){
-    var e=items[k],i=byId(e.id);n++;
-    var unit=i.promo!=null?i.promo:i.price;
-    L.push(n+') '+e.q+'x '+i.n);
-    var det=[];
-    if(e.v)e.v.split('·').forEach(function(p){p=p.trim();if(p)det.push(p)});
-    if(unit!=null){sum+=unit*e.q;det.push('R$ '+brl(unit)+(e.q>1?' cada':''))}else allPriced=false;
-    if(det.length)L.push('   · '+det.join(' · '));
-  });
-  L.push('');
-  if(allPriced&&n>0)L.push('*Total: R$ '+brl(sum)+'*');
-  else L.push('_A loja confirma o valor de cada peça por aqui._');
-  L.push('');L.push('*MEUS DADOS*');L.push('Nome: (nome da cliente)');L.push('Recebimento: Retirada na loja ou entrega');
-  L.push('');L.push('Pedido #DEMO · fico no aguardo da confirmação 😊');
-  var dm=$('demoMsg');if(!dm)return;
-  $('demoTxt').textContent=L.join('\n');
-  dm.classList.add('on');$('scrim').classList.add('on');
-}
-if($('demoX'))$('demoX').onclick=function(){$('demoMsg').classList.remove('on');if(!$('bag').classList.contains('on'))$('scrim').classList.remove('on')};
 
 /* reveal on scroll: entradas suaves em cascata */
 function watchRv(){

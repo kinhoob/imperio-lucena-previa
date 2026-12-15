@@ -7,7 +7,7 @@ var q=new URLSearchParams(location.search).get('c');
 var cat=null;IL.CATS.forEach(function(c){if(c.id===q)cat=c});
 if(!cat)cat=IL.CATS[0];
 document.body.setAttribute('data-cat',cat.id);
-document.title='Império Lucena | '+cat.n+' (prévia de demonstração)';
+document.title='Império Lucena | '+cat.n;
 $('catN').textContent=cat.n;
 $('catS').textContent=cat.sub;
 var list=IL.ITEMS.filter(function(it){return it.c===cat.id});
