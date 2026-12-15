@@ -26,12 +26,39 @@ if(IL.SHOW&&!IL.SHOW.best){var sB=$('mais-vendidos');if(sB)sB.style.display='non
 if(!IL.FEAT.length){var sF2=$('destaques');if(sF2)sF2.style.display='none'}
 if(!actualBest.length){var sB2=$('mais-vendidos');if(sB2)sB2.style.display='none'}
 
-/* The homepage carousel is limited to the two approved campaign banners. */
+/* Apenas em caso de indisponibilidade do banco, manter as artes locais. */
 var container=$('slides');
-if(container)container.querySelectorAll('[data-slide]:not([data-campaign])').forEach(function(s){s.remove()});
+if(Array.isArray(IL.BANNERS)){
+  container.replaceChildren();
+  IL.BANNERS.forEach(function(b,i){
+    var link='';
+    try{if(b.link && /^https?:$/.test(new URL(b.link,location.href).protocol))link=b.link}catch(e){}
+    var slide=document.createElement(link?'a':'div');
+    if(link)slide.href=link;
+    slide.className='slide slide-art';
+    slide.setAttribute('data-slide','');
+    if(!b.dark)slide.setAttribute('data-light','');
+    var photo=new Image();
+    photo.className='campaign-photo';photo.alt='';
+    if(!i)photo.fetchPriority='high';
+    photo.src=window.MI[b.img]||b.img;
+    var copy=document.createElement('span');
+    copy.className='campaign-copy'+(b.title.length>13||b.sub.length>26||b.tag.length>25?' long':'');
+    var title='<em>'+esc(b.title)+'</em>',sub=esc(b.sub);
+    copy.innerHTML=(b.tag?'<small>'+esc(b.tag)+'</small>':'')+
+      '<strong>'+(b.dark?title+sub:sub+title)+'</strong>'+
+      (link?'<b>'+esc(b.label||'Ver mais')+' &nbsp; →</b>':'');
+    slide.append(photo,copy);container.append(slide);
+  });
+}else container.querySelectorAll('[data-slide]:not([data-campaign])').forEach(function(s){s.remove()});
 var slides=Array.prototype.slice.call(document.querySelectorAll('[data-slide]'));
 var dots=$('sdots');
-if(slides.length){
+if(!slides.length)container.style.display='none';
+if(slides.length<2){
+  document.querySelectorAll('.sarr,#spause,#sdots').forEach(function(el){el.style.display='none'});
+  if(slides.length){slides[0].classList.add('on');slides[0].removeAttribute('inert')}
+}
+if(slides.length>1){
   var cur=0,timer=null,playing=true,DELAY=5600;
   dots.innerHTML=slides.map(function(s,i){return '<button data-dot="'+i+'" aria-label="Ir para o banner '+(i+1)+'"></button>'}).join('');
   var db=Array.prototype.slice.call(dots.children),hero=document.querySelector('.hero2');

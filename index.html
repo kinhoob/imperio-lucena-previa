@@ -27,13 +27,13 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
 #slides .slide-art{background:#f7efdf;color:#392613;display:flex;align-items:center;padding:0;overflow:hidden}
-#slides .slide-art + .slide-art{background:#251c18;color:#fff5e5}
+#slides .slide-art:not([data-light]){background:#251c18;color:#fff5e5}
 .campaign-photo{position:absolute;right:0;top:0;height:100%;width:56%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 27%)}
 .campaign-copy{position:relative;margin-left:10%;display:grid;justify-items:start;gap:min(1.35vw,22px);text-align:left}
 .campaign-copy small{font:600 1vw/1.3 sans-serif;letter-spacing:.21em;text-transform:uppercase}
 .campaign-copy strong{font:400 min(3.65vw,68px)/1.03 var(--fh);letter-spacing:-.045em}
 .campaign-copy em{display:block;color:#95621b;font:italic 1.48em/1.06 Georgia,serif}
-.slide-art + .slide-art em{color:#edcd94}
+.slide-art:not([data-light]) em{color:#edcd94}
 .campaign-copy b{border:1px solid;border-radius:50px;padding:.8em 1.55em;font:600 1.05vw/1.2 sans-serif}
 .slide-art:hover b{background:#966519;color:white;border-color:#966519}
 @media(max-width:700px){
@@ -44,6 +44,16 @@
 .campaign-copy small{font-size:10px}
 .campaign-copy strong{font-size:max(22px,6vw)}
 .campaign-copy b{font-size:12px;padding:.6em 1.3em}
+}
+ .campaign-copy{max-width:38%;overflow-wrap:anywhere}
+.campaign-copy.long strong{font-size:min(2.35vw,40px)}
+.campaign-copy.long em{font-size:1.2em}
+@media(max-width:700px){
+.campaign-copy{max-width:92%}
+.campaign-copy.long strong{font-size:clamp(14px,3.6vw,20px)}
+.hero2 #slides.slides:has(.long){height:max(470px,105vw)}
+
+#slides .slide-art:has(.long) .campaign-photo{height:44%}
 }
 </style>
 </head>
@@ -273,8 +283,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="supabase-config.js?v=20261214-9"></script>
 <script src="data.js?v=20261214-9"></script>
-<script src="db.js?v=20261215-1"></script>
+<script src="db.js?v=20261215-4"></script>
 <script src="app.js?v=20261215-2"></script>
-<script src="home.js?v=20261215-3"></script>
+<script src="home.js?v=20261215-4"></script>
 </body>
                                                                                                                                                                                                                                </html>

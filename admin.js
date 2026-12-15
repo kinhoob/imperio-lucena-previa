@@ -421,16 +421,21 @@ function wireBans(){
     var r=await sb.from('banners').update({active:sw.checked}).eq('id',sw.getAttribute('data-bact'));
     if(r.error){toast('Erro: '+errMsg(r.error),true);sw.checked=!sw.checked;return}
     S.bans.forEach(function(b){if(b.id===sw.getAttribute('data-bact'))b.active=sw.checked});
-    toast(sw.checked?'Banner rodando na vitrine':'Banner pausado');
+    toast(sw.checked?'Banner rodando na vitrine':'Banner pausado');renderTab();
   }});
   document.querySelectorAll('[data-mv]').forEach(function(b){b.onclick=async function(){
     var id=b.getAttribute('data-b'),dir=b.getAttribute('data-mv')==='up'?-1:1;
     var x=-1;S.bans.forEach(function(bb,i){if(bb.id===id)x=i});
     var y=x+dir;if(x<0||y<0||y>=S.bans.length)return;
-    var A=S.bans[x],B=S.bans[y];
+    var A=S.bans[x],B=S.bans[y],original=A.sort;
+    document.querySelectorAll('[data-mv]').forEach(function(el){el.disabled=true});
     var r1=await sb.from('banners').update({sort:B.sort}).eq('id',A.id);
-    var r2=await sb.from('banners').update({sort:A.sort}).eq('id',B.id);
-    if(r1.error||r2.error){toast('Erro ao reordenar',true);return}
+    if(r1.error){toast('Erro ao reordenar',true);renderTab();return}
+    var r2=await sb.from('banners').update({sort:original}).eq('id',B.id);
+    if(r2.error){
+      await sb.from('banners').update({sort:original}).eq('id',A.id);
+      toast('Erro ao reordenar',true);
+    }
     await loadCatalog();renderTab();
   }});
 }
@@ -441,7 +446,7 @@ function banEditor(id){
   '<div class="field"><label>Imagem</label><div class="imggrid" style="grid-template-columns:1fr" id="bimg"></div>'+
   '<div style="display:flex;gap:8px"><button class="btn ghost sm" id="baddimg">📷 Enviar imagem</button><button class="btn ghost sm" id="bpickmi">Fotos do site</button></div>'+
   '<input type="file" id="bfile" accept="image/*" hidden><div class="hint">Imagens largas (paisagem) ficam melhores no topo.</div></div>'+
-  '<div class="field"><label>Chamada pequena (tag)</label><input id="btag" value="'+esc(b.tag||'')+'" placeholder="Ex.: Novidades" maxlength="50"></div>'+
+  '<div class="field"><label>Estilo do banner</label><select id="bdark"><option value="0">Champanhe · apoio acima do título</option><option value="1" '+(b.dark?'selected':'')+'>Marrom · apoio abaixo do título</option></select></div><div class="field"><label>Chamada pequena (tag)</label><input id="btag" value="'+esc(b.tag||'')+'" placeholder="Ex.: Novidades" maxlength="50"></div>'+
   '<div class="field"><label>Título *</label><input id="bti" value="'+esc(b.title||'')+'" maxlength="60"></div>'+
   '<div class="field"><label>Texto de apoio</label><textarea id="bsub" rows="2" maxlength="140">'+esc(b.sub||'')+'</textarea></div>'+
   '<div class="frow"><div class="field"><label>Link do botão</label><input id="bli" value="'+esc(b.link||'')+'" placeholder="categoria.html?c=aneis"></div>'+
@@ -468,7 +473,9 @@ function banEditor(id){
     $('bsave').onclick=async function(){
       var title=$('bti').value.trim();
       if(!title){toast('Dê um título ao banner',true);return}
-      var row={img:cur[0]||'',tag:$('btag').value.trim(),title:title,sub:$('bsub').value.trim(),
+      if(!cur[0]){toast('Escolha uma imagem',true);return}
+      try{if(!['http:','https:'].includes(new URL($('bli').value.trim(), 'https://imperiolucenacessorios.com.br/').protocol))throw Error()}catch(e){toast('Confira o link do botão',true);return}
+      var row={dark:$('bdark').value==='1',img:cur[0]||'',tag:$('btag').value.trim(),title:title,sub:$('bsub').value.trim(),
         link:$('bli').value.trim(),link_label:$('bll').value.trim()||'Ver mais',active:b.active!==false};
       if(!id)row.sort=b.sort;
       if(id)row.id=b.id;

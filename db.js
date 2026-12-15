@@ -29,7 +29,7 @@ var load=(async function(){
   });
   IL.FEAT=IL.ITEMS.filter(function(it){return it.featured!=null}).sort(function(a,b){return a.featured-b.featured}).map(function(it,x){return{id:it.id,no:NO[x]||('0'+(x+1))}});
   IL.BEST=IL.ITEMS.filter(function(it){return it.best}).map(function(it){return it.id});
-  IL.BANNERS=bans.map(function(b){return{img:b.img||'',tag:b.tag||'',title:b.title||'',sub:b.sub||'',link:b.link||'',label:b.link_label||''}});
+  IL.BANNERS=bans.map(function(b){return{dark:!!b.dark,img:b.img||'',tag:b.tag||'',title:b.title||'',sub:b.sub||'',link:b.link||'',label:b.link_label||''}});
   var S={};sets.forEach(function(s){S[s.key]=s.value});
   IL.SET=S;
   IL.SHOW={featured:S.show_featured!=='0',best:S.show_best!=='0'};
