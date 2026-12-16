@@ -216,7 +216,37 @@ if($('clr'))$('clr').onclick=function(){items={};save()};
   syncEntrega();
   if($('cret'))$('cret').onchange=syncEntrega;
 })();
-if($('send'))$('send').onclick=async function(){
+var checkoutButton=$('send'), checkoutStatus, checkoutLink;
+if(checkoutButton){
+  checkoutStatus=document.createElement('p');
+  checkoutStatus.className='bnote';
+  checkoutStatus.setAttribute('role','status');
+  checkoutLink=document.createElement('a');
+  checkoutLink.className=checkoutButton.className;
+  checkoutLink.textContent='Continuar no WhatsApp';
+  checkoutLink.target='_blank';
+  checkoutLink.rel='noopener';
+  checkoutLink.hidden=true;
+  checkoutLink.style.display='none';
+  checkoutButton.after(checkoutStatus,checkoutLink);
+  if(!GATED)checkoutButton.textContent='Registrar pedido';
+}
+
+async function checkoutRequestId(customer,cart){
+  var digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([customer,cart])));
+  var fingerprint=Array.from(new Uint8Array(digest),function(n){return n.toString(16).padStart(2,'0')}).join('');
+  var key='il_order_request:'+fingerprint;
+  checkoutRequestId.pending=checkoutRequestId.pending||Object.create(null);
+  if(checkoutRequestId.pending[key])return checkoutRequestId.pending[key];
+  var request;
+  try{request=sessionStorage.getItem(key)}catch(e){}
+  request=request||crypto.randomUUID();
+  checkoutRequestId.pending[key]=request;
+  try{sessionStorage.setItem(key,request)}catch(e){}
+  return request;
+}
+
+if(checkoutButton)checkoutButton.onclick=async function(){
   purgeUnavailable();
   if(!count()){toast('Escolha uma peça para colocar na sacola');return}
   if(GATED)return
@@ -224,26 +254,44 @@ if($('send'))$('send').onclick=async function(){
   var nm=$('cname').value.trim(),ret=$('cret').value,rua=$('crua').value.trim(),numero=$('cnumero').value.trim(),br=$('cbairro').value.trim(),ob=$('cobs').value.trim();
   if(ret==='Entrega'&&(!rua||!numero||!br)){toast('Preencha rua, número e bairro para entrega');var missing=!rua?'crua':(!numero?'cnumero':'cbairro');$(missing).focus();return}
   try{localStorage.setItem('il_customer',JSON.stringify({n:nm,r:ret,s:rua,no:numero,b:br}))}catch(e){}
-  /* código do pedido: aparece no WhatsApp e no painel da loja */
-  var code='#0000';
-  try{var ab=new Uint8Array(4);crypto.getRandomValues(ab);var CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';code='#'+Array.prototype.map.call(ab,function(b){return CH[b%CH.length]}).join('')}catch(e){code='#'+String(Date.now()).slice(-4)}
+  var customer={name:nm,recebimento:ret,rua:ret==='Entrega'?rua:'',numero:ret==='Entrega'?numero:'',bairro:ret==='Entrega'?br:'',obs:ob};
+  var cart=Object.keys(items).sort().map(function(key){
+    var entry=items[key];
+    return {product_id:entry.id,qty:entry.q,variant:entry.v||''};
+  });
+  checkoutButton.disabled=true;
+  checkoutLink.hidden=true;
+  checkoutLink.style.display='none';
+  checkoutStatus.textContent='Registrando pedido…';
+  var order;
+  try{
+    if(!window.ILDB)throw Error();
+    var request=await checkoutRequestId(customer,cart);
+    var timeout=new AbortController(), timer=setTimeout(function(){timeout.abort()},12000);
+    try{
+      var response=await window.ILDB.rpc('place_order',{p_request_id:request,p_customer:customer,p_items:cart}).abortSignal(timeout.signal);
+      if(response.error)throw response.error;
+      order=response.data;
+      if(!order||!order.code||!Array.isArray(order.items))throw Error();
+    }finally{clearTimeout(timer)}
+  }catch(error){
+    checkoutStatus.textContent=error.code==='P0001'?error.message:'Não foi possível confirmar o registro. Tente novamente com a mesma sacola.';
+    return;
+  }finally{checkoutButton.disabled=false}
+  var code=order.code;
   var L=['✨ *Pedido '+code+' — Império Lucena*',''];
   L.push('Olá! Montei minha sacola no site da loja e quero fechar este pedido:');
   L.push('');
   L.push('*MINHA SACOLA ('+total+(total===1?' item':' itens')+')*');
-  var n=0,sum=0,allPriced=true,oitems=[];
-  Object.keys(items).forEach(function(k){
-    var e=items[k],i=byId(e.id);n++;
-    var unit=i.promo!=null?i.promo:i.price;
-    L.push(n+') '+e.q+'x '+i.n);
+  order.items.forEach(function(item,index){
+    L.push((index+1)+') '+item.qty+'x '+item.name);
     var det=[];
-    if(e.v)e.v.split('·').forEach(function(p){p=p.trim();if(p)det.push(p)});
-    if(unit!=null){sum+=unit*e.q;det.push('R$ '+brl(unit)+(e.q>1?' cada':''))}else allPriced=false;
+    if(item.variant)item.variant.split('·').forEach(function(p){p=p.trim();if(p)det.push(p)});
+    if(item.price!=null)det.push('R$ '+brl(item.price)+(item.qty>1?' cada':''));
     if(det.length)L.push('   · '+det.join(' · '));
-    oitems.push({product_id:i.id,name:i.n,qty:e.q,variant:e.v||'',price:unit});
   });
   L.push('');
-  if(allPriced&&n>0)L.push('*Total: R$ '+brl(sum)+'*');
+  if(order.total!=null)L.push('*Total: R$ '+brl(order.total)+'*');
   else L.push('_A loja confirma o valor de cada peça por aqui._');
   if(nm||ret||rua||numero||br||ob){
     L.push('');L.push('*MEUS DADOS*');
@@ -256,14 +304,10 @@ if($('send'))$('send').onclick=async function(){
   L.push('');
   L.push('Pedido '+code+' · fico no aguardo da confirmação 😊');
   var msg=L.join('\n');
-  /* registra no painel da loja; se estiver offline, o WhatsApp abre mesmo assim */
-  if(window.ILDB){
-    try{
-      var payload={code:code,status:'pendente',customer:{name:nm,recebimento:ret,rua:rua,numero:numero,bairro:br,obs:ob},items:oitems,total:(allPriced&&n>0)?Math.round(sum*100)/100:null,message:msg};
-      await Promise.race([window.ILDB.from('orders').insert(payload),new Promise(function(r){setTimeout(r,1800)})]);
-    }catch(e){}
-  }
-  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank','noopener');
+  checkoutLink.href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
+  checkoutLink.hidden=false;
+  checkoutLink.style.display='';
+  checkoutStatus.textContent='Pedido '+code+' registrado. Abra o WhatsApp para enviar a mensagem à loja.';
 };
 
 /* reveal on scroll: entradas suaves em cascata */
