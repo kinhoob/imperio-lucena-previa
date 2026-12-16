@@ -186,6 +186,9 @@ footer .soc a:hover{background:var(--gold);border-color:var(--gold);color:var(--
 footer .soc svg{width:17px;height:17px}
 .note{font-size:12px;color:rgba(252,250,245,.45);border-top:1px solid rgba(252,250,245,.12);padding-top:22px;line-height:1.7}
 .note b{color:rgba(252,250,245,.75);font-weight:700}
+.footer-details{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;color:rgba(252,250,245,.75)}
+.footer-credit{color:var(--goldSoft);font-weight:700}
+a.footer-credit{text-decoration:underline;text-underline-offset:.2em}
 
 /* sacola */
 .bag{position:fixed;z-index:70;top:0;right:0;height:100dvh;width:min(430px,94vw);background:var(--wh);box-shadow:-30px 0 80px rgba(36,31,25,.16);transform:translateX(105%);transition:transform .55s var(--ease);display:flex;flex-direction:column;padding:24px 22px}

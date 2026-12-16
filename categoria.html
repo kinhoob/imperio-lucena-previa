@@ -9,15 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261215-2">
+<link rel="stylesheet" href="styles.css?v=20261216-footer">
 <link rel="icon" type="image/png" href="favicon.png">
 </head>
-<body>
+<body id="inicio">
 
 <header class="top" id="hd">
   <div class="trow">
-    <a class="brand" href="index.html">
-      <span class="bl"><img data-mi="logo" alt="Logo Império Lucena"></span>
+    <a class="brand" href="./" aria-label="Império Lucena, página inicial">
+      <span class="bl"><img src="assets/logo-96.png" alt="" width="40" height="40" fetchpriority="high"></span>
       <span class="bt">Império Lucena<small>Acessórios</small></span>
     </a>
     <button class="bagbtn mg" id="bagbtn" aria-label="Abrir minha sacola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="t">Minha sacola</span><span class="n" id="cartN">0</span></button>
@@ -90,13 +90,17 @@
 <footer>
   <div class="wrap">
     <div class="top2">
-      <div class="fb2"><img data-mi="logo" alt="Logo Império Lucena"><span>Império Lucena<small>Acessórios</small></span></div>
+      <a class="fb2" href="./" aria-label="Império Lucena, página inicial"><img src="assets/logo-96.png" alt="" width="40" height="40" loading="lazy"><span>Império Lucena<small>Acessórios</small></span></a>
       <div class="soc">
         <a href="https://www.instagram.com/imperiolucenacessorios/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
         <a href="index.html#visite" aria-label="Localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></a>
+        <a href="#inicio" aria-label="Voltar ao topo" title="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
       </div>
     </div>
-    <p class="note">Valores e disponibilidade são confirmados pela loja no WhatsApp. Site criado por <b>Marco Davi</b>.</p>
+    <div class="note footer-details">
+      <p>CNPJ 66.203.584/0001-00 <span aria-hidden="true">·</span> Olinda, 2026</p>
+      <p>Desenvolvido por <a class="footer-credit" href="https://kinhoob.github.io/portfolio/" target="_blank" rel="noopener">@_barbosadmelo</a></p>
+    </div>
   </div>
 </footer>
 
