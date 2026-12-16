@@ -14,8 +14,9 @@ A loja estática é publicada pelo GitHub Pages. O Supabase armazena catálogo, 
    ```
 
 3. Execute `20261216120000_validated_orders.sql` e `20261216120100_remove_direct_order_insert.sql`, nessa ordem. A migração que remove a inserção direta exige que a vitrine já use a função `place_order`.
-4. Restaure os dados do catálogo e as configurações. Cadastre as categorias antes dos produtos. Restaure as imagens enviadas no bucket `produtos` e ajuste URLs que apontem para o projeto anterior. Mantenha `preview_mode` em `1` até conferir a loja.
-5. Atualize `supabase-config.js` com a URL e a chave pública do projeto novo. Confirme o login, a leitura da vitrine e o fluxo de pedidos antes de liberar o envio.
+4. Depois das duas migrações de pedidos, execute `20261216045300_sales_count.sql`. Para esta restauração, a ordem é intencional: a migração de validação também redefine `confirm_order`; rodar a de contagem por último mantém o incremento de vendas, além da baixa de estoque. Não reaplique esse passo em produção sem verificar o histórico e a definição atual da função.
+5. Restaure os dados do catálogo e as configurações. Cadastre as categorias antes dos produtos. Restaure as imagens enviadas no bucket `produtos` e ajuste URLs que apontem para o projeto anterior. Mantenha `preview_mode` em `1` até conferir a loja.
+6. Atualize `supabase-config.js` com a URL e a chave pública do projeto novo. Confirme o login, a leitura da vitrine e o fluxo de pedidos antes de liberar o envio.
 
 Em produção, aplique apenas migrações pendentes. Guarde os backups do banco e do bucket fora do repositório, com acesso restrito.
 
