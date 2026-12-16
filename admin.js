@@ -616,5 +616,30 @@ function openModal(title,body,wire,stacked){
 }
 function closeModal(){$('modal').innerHTML='';var w=$('modal2');if(w)w.remove()}
 
+/* ---------- aviso de pedido novo (confere o banco a cada 30 s) ---------- */
+var knownPending=null;
+async function pollOrders(){
+  if(!S.session)return;
+  try{
+    var r=await sb.from('orders').select('id,customer,status').eq('status','pendente');
+    if(r.error)return;
+    var rows=r.data||[];
+    var ids=rows.map(function(o){return o.id});
+    if(knownPending===null){
+      knownPending=S.orders.filter(function(o){return o.status==='pendente'}).map(function(o){return o.id});
+      ids.forEach(function(i){if(knownPending.indexOf(i)===-1)knownPending.push(i)});
+      return;
+    }
+    var fresh=rows.filter(function(o){return knownPending.indexOf(o.id)===-1});
+    knownPending=ids;
+    if(!fresh.length)return;
+    var nm=(fresh[0].customer&&fresh[0].customer.name)||'Uma cliente';
+    toast(fresh.length===1?'Pedido novo de '+nm+' \uD83D\uDECD\uFE0F':fresh.length+' pedidos novos \uD83D\uDECD\uFE0F');
+    if(S.tab==='pedidos'&&!$('modal').innerHTML){await loadOrders();var v=$('view');if(v){v.innerHTML=ordersHtml();wireOrders()}}
+    refreshBadge();
+  }catch(e){}
+}
+setInterval(pollOrders,30000);
+
 boot();
 })();
