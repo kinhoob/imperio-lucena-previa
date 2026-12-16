@@ -229,6 +229,7 @@ if(checkoutButton){
   checkoutLink.hidden=true;
   checkoutLink.style.display='none';
   checkoutButton.after(checkoutStatus,checkoutLink);
+  $('cname').addEventListener('input',function(){this.setCustomValidity('')});
   if(!GATED)checkoutButton.textContent='Registrar pedido';
 }
 
@@ -252,6 +253,7 @@ if(checkoutButton)checkoutButton.onclick=async function(){
   if(GATED)return
   var total=count();
   var nm=$('cname').value.trim(),ret=$('cret').value,rua=$('crua').value.trim(),numero=$('cnumero').value.trim(),br=$('cbairro').value.trim(),ob=$('cobs').value.trim();
+  if(!nm){var nameField=$('cname');nameField.setCustomValidity('Informe seu nome para registrar o pedido.');nameField.reportValidity();nameField.focus();return}
   if(ret==='Entrega'&&(!rua||!numero||!br)){toast('Preencha rua, número e bairro para entrega');var missing=!rua?'crua':(!numero?'cnumero':'cbairro');$(missing).focus();return}
   try{localStorage.setItem('il_customer',JSON.stringify({n:nm,r:ret,s:rua,no:numero,b:br}))}catch(e){}
   var customer={name:nm,recebimento:ret,rua:ret==='Entrega'?rua:'',numero:ret==='Entrega'?numero:'',bairro:ret==='Entrega'?br:'',obs:ob};
