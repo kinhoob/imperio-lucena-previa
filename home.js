@@ -32,7 +32,7 @@ if(Array.isArray(IL.BANNERS)){
   container.replaceChildren();
   IL.BANNERS.forEach(function(b,i){
     var link='';
-    try{if(b.link && /^https?:$/.test(new URL(b.link,location.href).protocol))link=b.link}catch(e){}
+    try{if(b.link && /^https?:$/.test(new URL(b.link,location.href).protocol))link=window.ILRoutes.normalize(b.link)}catch(e){}
     var slide=document.createElement(link?'a':'div');
     if(link)slide.href=link;
     slide.className='slide slide-art';

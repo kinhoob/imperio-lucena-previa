@@ -36,12 +36,16 @@ window.ILU.card=function(i){
 /* navbar: categorias e acesso ao catálogo completo */
 var nav=$('nav');
 if(nav){
-  var curCat=document.body.getAttribute('data-cat')||'';
-  var isAll=location.pathname.replace(/\/+$/,'').split('/').pop()==='todos.html';
-  nav.innerHTML='<a href="index.html" data-cat="">Início</a>'+
-    '<a href="todos.html"'+(isAll?' class="on" aria-current="page"':'')+'>Todos os produtos</a>'+CATS.map(function(c){
-    return '<a href="categoria.html?c='+c.id+'" data-cat="'+c.id+'"'+(c.id===curCat?' class="on" aria-current="true"':'')+'>'+c.n+'</a>';
-  }).join('');
+  var curCat=window.ILRoutes.currentCategory();
+  function navLink(label,href,active){
+    return '<a href="'+esc(href)+'"'+(active?' class="on" aria-current="page"':'')+'>'+esc(label)+'</a>';
+  }
+  nav.innerHTML=navLink('Início','/',location.pathname==='/')+
+    navLink('Todos os produtos','/produtos/',location.pathname==='/produtos/')+
+    navLink('Categorias','/categorias/',location.pathname==='/categorias/'&&!curCat)+
+    CATS.map(function(c){
+      return navLink(c.n,window.ILRoutes.category(c.id),c.id===curCat);
+    }).join('');
 }
 
 /* ===== seleção (sacola) — itens guardam variações: {chave:{id,q,v}} ===== */

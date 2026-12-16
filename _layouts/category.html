@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Império Lucena | Categorias</title>
+<meta name="description" content="Coleção da Império Lucena Acessórios por categoria.">
+<meta name="theme-color" content="#fcfaf5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=20261216-footer">
+<link rel="icon" type="image/png" href="/favicon.png">
+<script src="/routes.js?v=1"></script>
+</head>
+<body id="inicio">
+
+<header class="top" id="hd">
+  <div class="trow">
+    <a class="brand" href="/" aria-label="Império Lucena, página inicial">
+      <span class="bl"><img src="/assets/logo-96.png" alt="" width="40" height="40" fetchpriority="high"></span>
+      <span class="bt">Império Lucena<small>Acessórios</small></span>
+    </a>
+    <button class="bagbtn mg" id="bagbtn" aria-label="Abrir minha sacola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="t">Minha sacola</span><span class="n" id="cartN">0</span></button>
+  </div>
+  <nav class="nav" id="nav" aria-label="Categorias"></nav>
+</header>
+
+<main id="top">
+<section class="cathead">
+  <div class="wrap">
+    <a class="back" href="/" id="catBack">← Início</a>
+    <h1 id="catN">Categorias</h1>
+    <p class="sub" id="catS">Explore as coleções da loja.</p>
+    <p class="count" id="catC"></p>
+  </div>
+</section>
+<section class="menu catpage" id="colecao">
+  <div class="wrap">
+    <div class="pg" id="grid"></div>
+  </div>
+</section>
+<section class="others">
+  <div class="wrap">
+    <span class="eyebrow" id="other-label">Continue olhando</span>
+    <div class="crow small" id="others"></div>
+  </div>
+</section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="bag" id="bag" aria-label="Minha sacola">
+  <div class="bh"><h3>Minha sacola</h3><button class="x" id="bagx" aria-label="Fechar">✕</button></div>
+  <p class="bnote">A loja confirma disponibilidade e o valor de cada peça no WhatsApp.</p>
+  <div class="bl" id="bl"></div>
+  <div class="bf">
+    <input class="nm" id="cname" placeholder="Seu nome (obrigatório)" aria-label="Seu nome (obrigatório)" autocomplete="name" required>
+    <select id="cret" aria-label="Como prefere receber">
+      <option value="">Retirada ou entrega? (a loja combina com você)</option>
+      <option value="Retirada na loja">Vou retirar na loja</option>
+      <option value="Entrega">Quero entrega</option>
+    </select>
+    <input id="crua" placeholder="Rua (para entrega)" autocomplete="address-line1" hidden>
+    <input id="cnumero" placeholder="Número" inputmode="numeric" autocomplete="address-line2" hidden>
+    <input id="cbairro" placeholder="Bairro (para entrega)" autocomplete="address-level3" hidden>
+    <textarea id="cobs" rows="2" placeholder="Observações (presente, data que precisa, cor...)"></textarea>
+    <button class="send" id="send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.5A9.94 9.94 0 1 0 12.04 2zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.5.06-1.13.09-1.82-.12a16 16 0 0 1-1.65-.6c-2.9-1.25-4.78-4.16-4.92-4.35-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.3.58-.37.78-.37h.56c.18 0 .43-.07.67.5.25.6.84 2.05.91 2.2.08.14.12.32.03.5-.1.2-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.16.28.73 1.2 1.56 1.94 1.07.95 1.98 1.25 2.26 1.39.28.14.44.12.6-.07.17-.2.7-.8.9-1.08.18-.28.37-.23.62-.14.26.1 1.63.77 1.9.91.28.14.47.2.54.32.07.1.07.68-.18 1.37z"/></svg>Enviar minha sacola no WhatsApp</button>
+    <button class="tab" id="clr" style="align-self:center">Limpar sacola</button>
+  </div>
+</aside>
+
+<div class="pscrim" id="pscrim"></div>
+<section class="pdetail" id="pdetail" role="dialog" aria-modal="true" aria-labelledby="pdN">
+  <button class="pdx" id="pdx" aria-label="Fechar detalhes">✕</button>
+  <div class="pdmedia"><img id="pdImg" alt=""><span class="pdhint">Toque na foto para ampliar</span></div>
+  <div class="pdinfo">
+    <span class="eyebrow" id="pdCat"></span>
+    <h3 id="pdN"></h3>
+    <p class="pdd" id="pdD"></p>
+    <p class="pdav" id="pdAv"></p>
+    <div class="pdopts" id="pdOpts"></div>
+    <button class="add pda" id="pdAdd">Adicionar à sacola</button>
+    <p class="pdnote">A loja confirma valor e disponibilidade de cada peça no WhatsApp.</p>
+  </div>
+</section>
+
+
+<div class="fab" id="fab"><span><b id="fabN">0 itens</b> na sacola</span><button class="go" id="fabgo">Enviar</button></div>
+<div class="toast" id="toast"><span id="toastT"></span></div>
+
+<footer>
+  <div class="wrap">
+    <div class="top2">
+      <a class="fb2" href="/" aria-label="Império Lucena, página inicial"><img src="/assets/logo-96.png" alt="" width="40" height="40" loading="lazy"><span>Império Lucena<small>Acessórios</small></span></a>
+      <div class="soc">
+        <a href="https://www.instagram.com/imperiolucenacessorios/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="/#visite" aria-label="Localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></a>
+        <a href="#inicio" aria-label="Voltar ao topo" title="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
+      </div>
+    </div>
+    <div class="note footer-details">
+      <p>CNPJ 66.203.584/0001-00 <span aria-hidden="true">·</span> Olinda, 2026</p>
+      <p>Desenvolvido por <a class="footer-credit" href="https://kinhoob.github.io/portfolio/" target="_blank" rel="noopener">@_barbosadmelo</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="/images.js?v=20261216-routes"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/supabase-config.js?v=20261214-9"></script>
+<script src="/data.js?v=20261214-9"></script>
+<script src="/db.js?v=20261216-1"></script>
+<script src="/app.js?v=20261216-routes"></script>
+<script src="/categoria.js?v=20261216-routes"></script>
+</body>
+</html>

@@ -99,7 +99,7 @@ function shellHtml(){
   var logo=imgSrc('logo');
   return '<header class="topbar">'+(logo?'<img class="logo" src="'+logo+'" alt="">':'')+
   '<div class="tt">Império Lucena<small>painel da loja</small></div><span class="sp"></span>'+
-  '<a class="vt" href="index.html" target="_blank" rel="noopener">Ver vitrine ↗</a></header>'+
+  '<a class="vt" href="/" target="_blank" rel="noopener">Ver vitrine ↗</a></header>'+
   '<main id="view"></main>'+
   '<nav class="tabnav" id="tnav">'+TABS.map(function(t){
     var bd='';
@@ -449,7 +449,7 @@ function banEditor(id){
   '<div class="field"><label>Estilo do banner</label><select id="bdark"><option value="0">Champanhe · apoio acima do título</option><option value="1" '+(b.dark?'selected':'')+'>Marrom · apoio abaixo do título</option></select></div><div class="field"><label>Chamada pequena (tag)</label><input id="btag" value="'+esc(b.tag||'')+'" placeholder="Ex.: Novidades" maxlength="50"></div>'+
   '<div class="field"><label>Título *</label><input id="bti" value="'+esc(b.title||'')+'" maxlength="60"></div>'+
   '<div class="field"><label>Texto de apoio</label><textarea id="bsub" rows="2" maxlength="140">'+esc(b.sub||'')+'</textarea></div>'+
-  '<div class="frow"><div class="field"><label>Link do botão</label><input id="bli" value="'+esc(b.link||'')+'" placeholder="categoria.html?c=aneis"></div>'+
+  '<div class="frow"><div class="field"><label>Link do botão</label><input id="bli" value="'+esc(b.link||'')+'" placeholder="/categorias/aneis/"></div>'+
   '<div class="field"><label>Texto do botão</label><input id="bll" value="'+esc(b.link_label||'')+'" maxlength="24"></div></div>'+
   '<button class="btn gold full" id="bsave">'+(id?'Salvar alterações':'Criar banner')+'</button>'+
   (id?'<div style="height:8px"></div><button class="btn danger full" id="bdel">Excluir banner</button>':''),
