@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261219-checkout">
+<link rel="stylesheet" href="/styles.css?v=20261219-resumo">
 <link rel="icon" type="image/png" href="/favicon.png">
 <script src="/routes.js?v=1"></script>
 </head>
@@ -55,14 +55,15 @@
   <div class="bl" id="bl"></div>
   <div class="bf">
     <input class="nm" id="cname" placeholder="Seu nome (obrigatório)" aria-label="Seu nome (obrigatório)" autocomplete="name" required>
-    <select id="cret" aria-label="Como prefere receber">
-      <option value="">Retirada ou entrega? (a loja combina com você)</option>
+    <select id="cret" aria-label="Como prefere receber" required>
+      <option value="">Retirada ou entrega?</option>
       <option value="Retirada na loja">Vou retirar na loja</option>
       <option value="Entrega">Quero entrega</option>
     </select>
     <input id="crua" placeholder="Rua (para entrega)" autocomplete="address-line1" hidden>
     <input id="cnumero" placeholder="Número" inputmode="numeric" autocomplete="address-line2" hidden>
     <input id="cbairro" placeholder="Bairro (para entrega)" autocomplete="address-level3" hidden>
+    <input id="freightCity" placeholder="Cidade (PE)" aria-label="Cidade em Pernambuco" autocomplete="address-level2" maxlength="120" hidden>
     <textarea id="cobs" rows="2" placeholder="Observações (presente, data que precisa, cor...)"></textarea>
     <button class="send" id="send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.5A9.94 9.94 0 1 0 12.04 2zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.5.06-1.13.09-1.82-.12a16 16 0 0 1-1.65-.6c-2.9-1.25-4.78-4.16-4.92-4.35-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.3.58-.37.78-.37h.56c.18 0 .43-.07.67.5.25.6.84 2.05.91 2.2.08.14.12.32.03.5-.1.2-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.58.16.28.73 1.2 1.56 1.94 1.07.95 1.98 1.25 2.26 1.39.28.14.44.12.6-.07.17-.2.7-.8.9-1.08.18-.28.37-.23.62-.14.26.1 1.63.77 1.9.91.28.14.47.2.54.32.07.1.07.68-.18 1.37z"/></svg>Enviar minha sacola no WhatsApp</button>
     <button class="tab" id="clr" style="align-self:center">Limpar sacola</button>
@@ -111,7 +112,7 @@
 <script src="/supabase-config.js?v=20261214-9"></script>
 <script src="/data.js?v=20261214-9"></script>
 <script src="/db.js?v=20261216-1"></script>
-<script src="/app.js?v=20261218-frete"></script>
+<script src="/app.js?v=20261219-resumo"></script>
 <script src="/categoria.js?v=20261216-routes"></script>
 </body>
 </html>
