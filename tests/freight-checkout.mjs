@@ -1,0 +1,111 @@
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const sdk = path.join(path.dirname(require.resolve('@supabase/supabase-js/package.json')), 'dist/umd/supabase.js');
+const root = fileURLToPath(new URL('../', import.meta.url));
+const screenshots = process.env.SCREENSHOTS;
+if (screenshots) await mkdir(screenshots, { recursive: true });
+const routes = { '/':'index.html', '/produtos/':'produtos/index.html', '/categorias/riviera/':'_layouts/category.html' };
+const types = { '.html':'text/html; charset=utf-8', '.js':'application/javascript; charset=utf-8', '.css':'text/css', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp' };
+const server = createServer(async (req,res) => {
+  const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
+  const filename = path.resolve(root, routes[pathname] ?? `.${pathname}`);
+  if (!filename.startsWith(root)) return res.writeHead(403).end();
+  try {
+    const source = await readFile(filename, path.extname(filename) === '.html' ? 'utf8' : undefined);
+    return res.writeHead(200, {'Content-Type':types[path.extname(filename)]??'text/plain'}).end(source);
+  } catch { res.writeHead(404).end(); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const url = `http://127.0.0.1:${server.address().port}`;
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const item = {id:'fixture',category_id:'riviera',name:'Peça de demonstração',description:'Apenas para testes',price:28,stock:5,opts:[]};
+const config = 'window.ILSB={url:"https://frete-demo.invalid",key:"fake-browser-key"}';
+const errors = [], estimates = [], orders = [];
+let enabled = true;
+let responseCase = 'success';
+const context = await browser.newContext({ viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce' });
+await context.addInitScript((name) => localStorage.setItem('il_cart',JSON.stringify({fixture:{id:name,q:1,v:''}})), item.id);
+await context.route('**/*', async route => {
+  const req = route.request();
+  const { origin, pathname } = new URL(req.url());
+  if (pathname === '/supabase-config.js') return route.fulfill({ body:config,contentType:'application/javascript' });
+  if (origin === url) return route.continue();
+  if (pathname.includes('/dist/umd/supabase.min.js')) return route.fulfill({ path:sdk,contentType:'application/javascript' });
+  if (origin !== 'https://frete-demo.invalid') return route.abort();
+  const headers = {'Access-Control-Allow-Origin':url,'Access-Control-Allow-Methods':'POST,GET,OPTIONS','Access-Control-Allow-Headers':'*'};
+  if (req.method() === 'OPTIONS') return route.fulfill({status:204,headers});
+  const json = (body,status=200) => route.fulfill({json: body,status,headers});
+  switch (pathname) {
+    case '/rest/v1/categories': return json([{id:'riviera',name:'Riviera'}]);
+    case '/rest/v1/products': return json([item]);
+    case '/rest/v1/banners': return json([]);
+    case '/rest/v1/settings': return json([{key:'preview_mode',value:'0'},{key:'whatsapp',value:'5500000000000'},{key:'freight_estimate_enabled',value:enabled?'1':'0'}]);
+    case '/rest/v1/rpc/place_order':
+      orders.push(req.postDataJSON());return json({code:'DEMO',items:[{name:item.name,qty:1,price:28}],total:28});
+    case '/functions/v1/freight-estimate': {
+      const dest=req.postDataJSON(); estimates.push(dest);
+      if (dest.number === '91') await new Promise(r => setTimeout(r,1650));
+      if (responseCase === 'fail') return json({status:'unavailable'},503);
+      if (responseCase === 'no_match') return json({status:'no_match'});
+      const m = dest.number === '91' ? 13500 : 7400;
+      try { return await json({status:'estimated',distance_m:m,estimate_cents:m/10}); } catch { return; }
+    }
+    default: assert.fail(pathname);
+  }
+});
+try {
+  const page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
+  const open = async (route = '/') => { await page.goto(url+route); await page.waitForFunction(() => window.IL?.SET); await page.locator('#bagbtn').click(); };
+  const delivery = async () => { await page.locator('#cret').selectOption('Entrega'); await page.locator('#cname').fill('Cliente de demonstração'); };
+  const enter = async (number='174') => {
+    await page.locator('#crua').fill('Rua de Demonstração');await page.locator('#cnumero').fill(number);
+    await page.locator('#cbairro').fill('Bairro de Teste');await page.locator('#freightCity').fill('Olinda');
+  };
+  const text = async str => page.waitForFunction(s => document.querySelector('#freightResult')?.textContent.includes(s), str);
+  const shot = async name => { if (screenshots) { await page.locator('#bag').evaluate(el=>{el.scrollTop=el.scrollHeight}); await page.screenshot({ path:path.join(screenshots,name),animations:'disabled' }); } };
+  await open(); await delivery(); await enter();
+  await page.waitForTimeout(900); assert.equal(estimates.length,0,'no disclosure before opt-in');
+  await page.locator('#freightOptIn').check(); await text('R$ 7,40');
+  assert.deepEqual(estimates[0],{street:'Rua de Demonstração',number:'174',district:'Bairro de Teste',city:'Olinda'});
+  await shot('sacola-frete-estimado.png');
+  await page.locator('#send').click();
+  const link = page.getByRole('link',{name:'Continuar no WhatsApp'}); await link.waitFor();
+  const message = new URL(await link.getAttribute('href')).searchParams.get('text');
+  assert.match(message,/Subtotal das peças: R\$ 28,00/);
+  assert.match(message,/Frete estimado: R\$ 7,40 · 7,4 km \(valor final a confirmar\)/);
+  assert.match(message,/Rua de Demonstração, 174.*Bairro de Teste, Olinda\/PE/);
+  assert.equal(orders.length,1);
+  assert.equal(orders[0].p_customer.bairro,'Bairro de Teste, Olinda/PE');
+  assert.equal('estimate_cents' in orders[0].p_customer,false);
+  assert.equal(await page.evaluate(() => 'estimate' in JSON.parse(localStorage.getItem('il_customer'))), false);
+
+  // Invalid/late results never travel with a different address.
+  await page.locator('#cnumero').fill('91'); await text('Calculando');
+  await page.waitForTimeout(820); await page.locator('#cnumero').fill('174'); await text('R$ 7,40');
+  await page.waitForTimeout(1000); await text('R$ 7,40');
+  assert.equal((await page.locator('#freightResult').textContent()).includes('13,50'), false);
+  await page.locator('#cret').selectOption('Retirada na loja'); assert.equal(await page.locator('.freight').isVisible(),false);
+  await page.locator('#send').click(); await link.waitFor();
+  assert.doesNotMatch(new URL(await link.getAttribute('href')).searchParams.get('text'),/Frete|Endereço/);
+
+  await open('/produtos/'); await delivery(); await enter();
+  responseCase = 'no_match'; await page.locator('#freightOptIn').check(); await text('Frete a confirmar'); await shot('sacola-frete-a-confirmar.png');
+  await page.locator('#send').click(); await link.waitFor();
+  assert.match(new URL(await link.getAttribute('href')).searchParams.get('text'),/Frete a confirmar pelo WhatsApp/);
+  assert.match(new URL(await link.getAttribute('href')).searchParams.get('text'),/Rua de Demonstração/);
+  responseCase = 'fail'; await page.locator('#cnumero').fill('175'); await text('Frete a confirmar');
+  assert.equal(await page.locator('#send').isEnabled(),true);
+
+  await open('/categorias/riviera/'); await delivery(); await enter();
+  responseCase = 'success'; await page.locator('#freightOptIn').check(); await text('R$ 7,40');
+  enabled = false; await open(); await delivery(); assert.equal(await page.locator('.freight').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('Chromium: home/catalog/category, opt-in, automatic quote, stale response, pickup, no match/provider failure, order fallback, hidden feature, no real submissions passed.');
+} finally { await context.close();await browser.close();server.closeAllConnections();server.close(); }

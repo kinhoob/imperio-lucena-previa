@@ -392,3 +392,21 @@ button.add:disabled{opacity:.45;cursor:not-allowed}
 .result-count{margin:0 0 12px}
 .product-cat{display:block;color:var(--gold2);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 @media(max-width:640px){.all-controls{grid-template-columns:1fr;gap:10px;padding:13px}.all-controls label{gap:5px}.filter-note{font-size:11.5px}}
+
+/* Estimativa de rota: independente do checkout e escondida quando a configuração está desligada. */
+.freight[hidden]{display:none}
+.freight-city{margin-bottom:8px}
+.freight-card{border:1px solid var(--ln);background:var(--bg);border-radius:5px;padding:9px 12px}
+.freight-title{font-weight:700;font-size:14px;color:var(--ink)}
+.freight-option{display:flex;align-items:center;gap:8px;min-height:36px;font-size:13px;color:var(--ink);cursor:pointer}
+.bf .freight-option input{width:16px;height:16px;flex:none;accent-color:var(--gold2);padding:0}
+.freight-help,.freight-credits{font-size:11.5px;line-height:1.45;color:var(--mut)}
+.freight-result{margin:5px 0 4px;font-size:12.5px;line-height:1.4;color:var(--ink)}
+.freight-result strong{font-size:16px}
+.freight-credits a{text-decoration:underline;text-underline-offset:2px}
+.bag.bag-freight{overflow-y:auto;overscroll-behavior:contain}
+.bag-freight .bh,.bag-freight .bf,.bag-freight .bnote{flex-shrink:0}
+.bag-freight .bl{flex:1 0 auto;overflow:visible;padding-bottom:12px}
+@media(max-width:640px),(max-width:960px) and (pointer:coarse) and (orientation:landscape){
+ .bag-freight .bh::before{content:"";position:absolute;inset:auto 0 100%;height:calc(16px + env(safe-area-inset-top));background:var(--wh);pointer-events:none}
+}

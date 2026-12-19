@@ -1,0 +1,3 @@
+# Public checkout (no customer account required). The function has its own closed-by-default configuration and quota.
+[functions.freight-estimate]
+verify_jwt = false
