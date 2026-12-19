@@ -230,6 +230,14 @@ if($('clr'))$('clr').onclick=function(){items={};save()};
 var freight = null;
 (function(){
   var mode=$('cret');if(!mode)return;
+  mode.required=true;
+  mode.options[0].textContent='Retirada ou entrega?';
+  // A página e o JavaScript podem atualizar em momentos diferentes no cache.
+  if(!$('freightCity')){
+    var legacyCity=document.createElement('input');legacyCity.id='freightCity';legacyCity.placeholder='Cidade (PE)';
+    legacyCity.setAttribute('aria-label','Cidade em Pernambuco');legacyCity.autocomplete='address-level2';legacyCity.maxLength=120;
+    $('cbairro').after(legacyCity);
+  }
   var c={};try{c=JSON.parse(localStorage.getItem('il_customer')||'{}')||{}}catch(e){}
   var deliveryFields=['crua','cnumero','cbairro','freightCity'];
   if($('cname')&&c.n)$('cname').value=c.n;
