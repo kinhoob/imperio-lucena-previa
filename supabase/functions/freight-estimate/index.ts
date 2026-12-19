@@ -2,6 +2,12 @@ import { destinationFrom, estimate } from './quote.ts';
 
 const STOREFRONT = 'https://imperiolucenacessorios.com.br';
 const BODY_LIMIT = 2048;
+// Before launch, only two public venues and a synthetic invalid number may reach Geoapify.
+const RELEASE_PROBES = new Set([
+  'Avenida Liberdade|100|Carmo|Olinda',
+  'Rua do Bom Jesus|197|Bairro do Recife|Recife',
+  'Rua do Bom Jesus|999999|Bairro do Recife|Recife',
+]);
 
 async function readJson(req: Request): Promise<unknown> {
   if (!req.body) throw new Error('body');
@@ -41,6 +47,8 @@ Deno.serve(async (req) => {
   try { body = await readJson(req); } catch { return reply(400, { status: 'invalid_address' }); }
   const destination = destinationFrom(body);
   if (!destination) return reply(400, { status: 'invalid_address' });
+  const probe = [destination.street, destination.number, destination.district, destination.city].join('|');
+  if (Deno.env.get('FREIGHT_ESTIMATE_LIVE') !== '1' && !RELEASE_PROBES.has(probe)) return reply(503, { status: 'unavailable' });
   const project = Deno.env.get('SUPABASE_URL'), serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!project || !serviceKey) return reply(503, { status: 'unavailable' });
   try {

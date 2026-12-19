@@ -30,7 +30,9 @@ test('edge handler validates before reserving quota and makes no provider call w
     env.FREIGHT_ORIGIN_LAT = '-8.01'; env.FREIGHT_ORIGIN_LON = '-34.87';
     assert.equal((await handler(req({ body: { ...body, name:'Teste' } }))).status, 400);
     assert.equal((await handler(req({ body: { ...body, street:'x'.repeat(4096) } }))).status, 400);
+    assert.equal((await handler(req())).status, 503); // Non-public address blocked until enabled
     assert.deepEqual(calls, []);
+    env.FREIGHT_ESTIMATE_LIVE = '1';
     assert.equal((await handler(req())).status, 429);
     assert.deepEqual(calls, ['fake.invalid/rest/v1/rpc/reserve_freight_estimate']);
     reserve = true;

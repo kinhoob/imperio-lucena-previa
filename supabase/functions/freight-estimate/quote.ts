@@ -5,7 +5,7 @@ const MAX_ESTIMATE_METERS = 150_000; // Estimated delivery is local; longer rout
 export const CENTAVOS_PER_KM = 100;
 export type Point = { lat: number; lon: number };
 export type Destination = { street: string; number: string; district: string; city: string };
-type GeoResult = Point & { country_code?: string; state?: string; state_code?: string; city?: string; municipality?: string; street?: string; housenumber?: string; rank?: { confidence?: number; match_type?: string } };
+type GeoResult = Point & { country_code?: string; state?: string; state_code?: string; city?: string; municipality?: string; street?: string; housenumber?: string; rank?: { confidence?: number; confidence_building_level?: number; match_type?: string } };
 
 function normalized(value: unknown = ''): string {
   if (typeof value !== 'string') return '';
@@ -45,6 +45,8 @@ function exactPoint(results: GeoResult[], destination: Destination, origin: Poin
     [result.city, result.municipality].some((place) => normalized(place) === city) && streetName(result.street) === street &&
     houseNumber(result.housenumber) === houseNumber(destination.number) &&
     ['full_match', 'match_by_building'].includes(result.rank?.match_type ?? '') && (result.rank?.confidence ?? 0) >= 0.8 &&
+    // Geoapify can echo a requested house number and mark it full_match even at a street-level point.
+    (result.rank?.confidence_building_level ?? 0) >= 0.8 &&
     separation(origin, result) <= MAX_ESTIMATE_METERS);
   if (!matches.length) return null;
   // If the provider supplies neighborhood detail, reject a conflicting known neighborhood.

@@ -5,7 +5,7 @@ import { destinationFrom, estimate } from '../supabase/functions/freight-estimat
 // Synthetic addresses and simulated Geoapify responses. Never reaches a provider.
 const origin = { lat: -8.01, lon: -34.87 };
 const address = { street: 'R. de Demonstração', number: '10', district: 'Bairro de Teste', city: 'Olinda' };
-const exact = { lat: -8.02, lon: -34.89, country_code: 'br', state_code: 'PE', city: 'Olinda', district: 'Bairro de Teste', street: 'Rua de Demonstração', housenumber: '10', rank: { match_type: 'full_match', confidence: 0.96 } };
+const exact = { lat: -8.02, lon: -34.89, country_code: 'br', state_code: 'PE', city: 'Olinda', district: 'Bairro de Teste', street: 'Rua de Demonstração', housenumber: '10', rank: { match_type: 'full_match', confidence: 0.96, confidence_building_level: 1 } };
 const route = (distance: number, units = 'meters') => ({ features: [{ properties: { distance, distance_units: units } }] });
 const provider = (points: unknown[], routing = route(7400)) => {
   const seen: URL[] = [];
@@ -32,7 +32,9 @@ test('rounds currency to cents without rounding kilometers first', async () => {
 });
 
 test('blocks partial, wrong number/city/district/state and ambiguous geocoding', async () => {
-  const fixtures = [[], [{ ...exact, rank: { confidence: 0.95, match_type: 'match_by_street' } }],
+  const fixtures = [[], [{ ...exact, rank: { ...exact.rank, match_type: 'match_by_street' } }],
+    [{ ...exact, rank: { ...exact.rank, confidence_building_level: 0 } }],
+    [{ ...exact, rank: { ...exact.rank, confidence_building_level: undefined } }],
     [{ ...exact, housenumber: '11' }], [{ ...exact, city: 'Recife' }], [{ ...exact, district: 'Outro' }],
     [{ ...exact, state_code: 'PB' }], [{ ...exact, country_code: 'pt' }], [exact, { ...exact, lat: -8.06 }]];
   for (const fixture of fixtures) {

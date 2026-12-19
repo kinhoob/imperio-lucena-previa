@@ -236,7 +236,7 @@ function setupFreight(savedCity){
   wrap.innerHTML='<input id="freightCity" class="freight-city" placeholder="Cidade (PE), para estimar o frete" aria-label="Cidade em Pernambuco" autocomplete="address-level2" maxlength="120">'+
     '<div class="freight-card"><div class="freight-title">Frete estimado</div>'+
     '<label class="freight-option"><input type="checkbox" id="freightOptIn"><span>Calcular automaticamente pelo endereço</span></label>'+
-    '<p class="freight-help">Para estimar, enviamos rua, número, bairro e cidade à Geoapify.</p>'+
+    '<p class="freight-help">Se você ativar a estimativa, enviamos rua, número, bairro e cidade à Geoapify, que processa a consulta na União Europeia. Você pode pedir sem estimar o frete.</p>'+
     '<p class="freight-result" id="freightResult" role="status" aria-atomic="true">Frete a confirmar pelo WhatsApp.</p>'+
     '<p class="freight-credits"><a href="https://www.geoapify.com/">Powered by Geoapify</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p></div>';
   fields[2].after(wrap);
