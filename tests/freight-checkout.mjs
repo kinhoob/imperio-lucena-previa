@@ -79,7 +79,7 @@ try {
   const link = page.getByRole('link',{name:'Continuar no WhatsApp'}); await link.waitFor();
   const message = new URL(await link.getAttribute('href')).searchParams.get('text');
   assert.match(message,/Subtotal das peças: R\$ 28,00/);
-  assert.match(message,/Frete estimado: R\$ 7,40 · 7,4 km \(valor final a confirmar\)/);
+  assert.match(message,/Valor do frete aproximado: R\$ 7,40 · 7,4 km \(valor final a confirmar\)/);
   assert.match(message,/Rua de Demonstração, 174.*Bairro de Teste, Olinda\/PE/);
   assert.equal(orders.length,1);
   assert.equal(orders[0].p_customer.bairro,'Bairro de Teste, Olinda/PE');

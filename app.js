@@ -234,7 +234,7 @@ function setupFreight(savedCity){
   var fields=[$('crua'),$('cnumero'),$('cbairro')], mode=$('cret');
   var wrap=document.createElement('section');wrap.className='freight';wrap.setAttribute('aria-label','Estimativa de frete');wrap.hidden=true;
   wrap.innerHTML='<input id="freightCity" class="freight-city" placeholder="Cidade (PE), para estimar o frete" aria-label="Cidade em Pernambuco" autocomplete="address-level2" maxlength="120">'+
-    '<div class="freight-card"><div class="freight-title">Frete estimado</div>'+
+    '<div class="freight-card"><div class="freight-title">Valor do frete aproximado</div>'+
     '<label class="freight-option"><input type="checkbox" id="freightOptIn"><span>Calcular automaticamente pelo endereço</span></label>'+
     '<p class="freight-help">Se você ativar a estimativa, enviamos rua, número, bairro e cidade à Geoapify, que processa a consulta na União Europeia. Você pode pedir sem estimar o frete.</p>'+
     '<p class="freight-result" id="freightResult" role="status" aria-atomic="true">Frete a confirmar pelo WhatsApp.</p>'+
@@ -283,7 +283,7 @@ function setupFreight(savedCity){
   return {
     sync:function(delivery){wrap.hidden=!delivery;$('bag').classList.toggle('bag-freight',delivery);if(!delivery)optIn.checked=false;update()},
     city:function(){return city.value.trim()},
-    line:function(){return currentQuote&&mode.value==='Entrega'&&optIn.checked&&lastKey===JSON.stringify(address())?'Frete estimado: '+description(currentQuote)+' (valor final a confirmar)':'Frete a confirmar pelo WhatsApp.'}
+    line:function(){return currentQuote&&mode.value==='Entrega'&&optIn.checked&&lastKey===JSON.stringify(address())?'Valor do frete aproximado: '+description(currentQuote)+' (valor final a confirmar)':'Frete a confirmar pelo WhatsApp.'}
   };
 }
 
