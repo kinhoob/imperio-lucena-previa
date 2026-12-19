@@ -7,6 +7,7 @@ create table private.freight_estimate_quota (
   attempts integer not null check (attempts >= 0),
   last_request timestamptz not null
 );
+alter table private.freight_estimate_quota enable row level security;
 revoke all on private.freight_estimate_quota from public, anon, authenticated;
 insert into private.freight_estimate_quota values (true, date '1970-01-01', 0, timestamptz '1970-01-01 UTC');
 
