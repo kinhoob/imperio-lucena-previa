@@ -55,6 +55,16 @@ main{padding:18px 16px 110px;max-width:760px;margin:0 auto}
 .chip{flex:none;border:1px solid var(--ln);background:var(--wh);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--mut)}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
+/* Filtro de reposição, dentro de Produtos */
+.prodfilters{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-bottom:14px}
+.prodfilters .field{flex:1 1 215px;min-width:0;max-width:390px;margin:0}
+.chip#plow{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--ink)}
+.chip#plow[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--wh)}
+#plow-count{display:inline-grid;place-items:center;min-width:23px;padding:0 5px;border-radius:999px;background:var(--bg2);color:var(--ink);font-size:12px}
+#plow:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+.plow-hint{margin:-4px 0 12px;color:#6b5c4e;font-size:13px}
+
 /* ===== cards / listas ===== */
 .card{background:var(--wh);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:10px}
 .card.pressable{transition:transform .15s}
@@ -281,16 +291,15 @@ main{padding:18px 16px 110px;max-width:760px;margin:0 auto}
   #view > .sechead h2{font-size:clamp(28px,2.5vw,39px);line-height:1.1;min-width:0}
   #view > .sechead h2 span{display:block;margin-top:7px;line-height:1.25}
   #view > .sechead .btn{min-height:40px;padding:8px 15px;white-space:nowrap}
-  #view > .field:has(#pq){max-width:390px}
   #view #pq{background:var(--wh);border-color:#dfd3c1}
   #view > .chips{gap:7px;padding-bottom:15px}
   #view .chip{min-height:38px;padding:7px 15px}
   #view .chip:not(.on):hover,#view .btn.ghost:hover{background:#f6ecdc;color:#674614}
-  #view > .card{
+  #view > .card,#plist > .card{
     margin:0 0 8px;padding:12px 16px;border-radius:9px;border-color:#e6ddcf;
   }
-  #view > .card:has(.orow){transition:border-color .15s,background-color .15s}
-  #view > .card:has(.orow):hover{border-color:#ccae7e;background:#fffdf8}
+  #view > .card:has(.orow),#plist > .card{transition:border-color .15s,background-color .15s}
+  #view > .card:has(.orow):hover,#plist > .card:hover{border-color:#ccae7e;background:#fffdf8}
   #view .orow{gap:14px;min-height:42px}
   #view .orow .t1{font-size:15px;white-space:normal;overflow-wrap:anywhere}
   #view .orow .t2{font-size:13px;overflow-wrap:anywhere}
@@ -301,7 +310,7 @@ main{padding:18px 16px 110px;max-width:760px;margin:0 auto}
     color:var(--accent);font-size:12px;font-weight:700;
   }
   #view .orow .grow:is([data-edit-p],[data-edit-b],[data-edit-c]):hover::after{text-decoration:underline}
-  #view > .empty{background:var(--wh);border:1px dashed #d9c8ad;border-radius:9px}
+  #view > .empty,#plist > .empty{background:var(--wh);border:1px dashed #d9c8ad;border-radius:9px}
   #view > .card:has(#ssave),#view > .card:has(#spw),#view > .card:has(#sout){padding:19px}
   #view .btn.gold{background:#895a19}
   #view button:focus-visible,#view :is(.sw):has(input:focus-visible),#app > .topbar a:focus-visible{
@@ -331,6 +340,6 @@ main{padding:18px 16px 110px;max-width:760px;margin:0 auto}
   #view > .card:has(#sout){grid-column:2;grid-row:3}
 }
 @media (min-width: 900px) and (prefers-reduced-motion: reduce) {
-  #view > .card,#view .btn,body:has(#app > #tnav) .toast{transition:none}
+  #view > .card,#plist > .card,#view .btn,body:has(#app > #tnav) .toast{transition:none}
   body:has(#app > #tnav) .mbox,body:has(#app > #tnav) .mscrim,#view .skel{animation:none}
 }
