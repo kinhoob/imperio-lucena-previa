@@ -465,3 +465,61 @@ button.add:disabled{opacity:.45;cursor:not-allowed}
 .pd-gallery button img{height:100%;width:100%;object-fit:cover;cursor:pointer;border-radius:3px}
 .pdmedia.with-gallery .pdhint{bottom:68px}
 .pd-variant-note{font-size:13px;color:#66594a;min-height:1.2em;margin-top:-3px}
+
+/* Acabamento tátil para o seletor e a galeria, mantendo o menu nativo do aparelho. */
+.pdetail.pd-managed{width:min(920px,94vw);border-radius:24px;background:#fffcf7;box-shadow:0 26px 80px #20170e52,0 3px 14px #2c201a33}
+.pd-managed .pdinfo{padding:clamp(25px,3vw,42px);padding-right:clamp(34px,4vw,55px);gap:9px;justify-content:safe center}
+.pd-managed .pdinfo h3{font-size:clamp(25px,2.65vw,36px);line-height:1.11;margin:1px 0 2px;text-wrap:balance}
+.pd-managed .pdd{font-size:14px;line-height:1.42}
+.pd-managed .pdmedia{min-height:400px;background:#eee4d3}
+.pd-managed .pdhint{border-radius:999px;padding:5px 10px;left:15px;bottom:15px;background:#201b16c4;letter-spacing:.07em;font-size:9.5px}
+.pd-managed .pdmedia.with-gallery .pdhint{bottom:80px}
+.pd-managed .pdx{top:13px;right:13px;width:44px;height:44px;background:#fffcf7ed;border-color:#fff9;box-shadow:0 2px 12px #261c181a;color:#32291f;transition:transform .29s var(--ease),background-color .2s,color .2s}
+.pd-managed .pdx:active{transform:scale(.9)}
+.pd-managed .pdopts{gap:7px;margin-top:9px}
+.pd-variant-field .pd-variant-label{display:block;margin-bottom:7px;font:650 12px/1.25 system-ui,sans-serif;letter-spacing:.01em;text-transform:none;color:#433727}
+.pd-variant-field .pd-required{display:inline;margin:0;color:#875d29;font:inherit;letter-spacing:0}
+.pd-variant-field .pd-picker{position:relative;display:grid;margin:0;border-radius:16px;color:#554737;letter-spacing:0;text-transform:none}
+.pd-picker .pdsel{appearance:none;-webkit-appearance:none;display:block;min-width:0;min-height:57px;padding:12px 42px 12px 54px;border:1px solid #daceba;border-radius:inherit;background:#fffaf1;color:#271e15;box-shadow:0 2px 3px #39250e08,inset 0 1px #fff;font:600 16px/1.25 system-ui,sans-serif;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;transition:box-shadow .26s var(--ease),border-color .23s,background-color .23s,transform .26s var(--ease)}
+.pd-picker[data-state="available"] .pdsel{background:#fffefa;border-color:#b58c57}
+.pd-picker[data-state="sold-out"] .pdsel{background:#fff8f4;border-color:#cea994}
+.pd-picker svg{position:absolute;z-index:1;pointer-events:none;align-self:center}
+.pd-picker .pd-picker-mark{left:12px;width:31px;height:31px;padding:5px;border-radius:10px;background:#eee0c8;color:#755324;transition:background-color .23s,color .23s}
+.pd-picker[data-state="sold-out"] .pd-picker-mark{background:#f1dfd4;color:#814b38}
+.pd-picker .pd-picker-chevron{right:15px;color:#725c45;transition:transform .24s var(--ease)}
+.pd-picker:focus-within .pd-picker-chevron{transform:translateY(2px)}
+.pd-picker .pdsel:active{transform:scale(.99)}
+.pd-managed :is(.pdsel,.pdx,.pda,.pd-gallery button):focus-visible{outline:2px solid #845620;outline-offset:3px}
+.pd-managed .pd-variant-note{min-height:23px;margin:0;display:flex;gap:7px;align-items:center;color:#685b4b;font:500 12px/1.4 system-ui,sans-serif}
+.pd-managed .pd-variant-note:not([data-state="empty"])::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor;margin-inline:2px}
+.pd-managed .pd-variant-note[data-state="available"]{color:#3c604b}
+.pd-managed .pd-variant-note[data-state="sold-out"]{color:#864734}
+.pd-managed .pd-gallery{left:15px;right:15px;bottom:13px;padding:5px;gap:6px;border-radius:17px;border:1px solid #fff9;background:#fff9eced;box-shadow:0 4px 20px #2b201c25;max-width:calc(100% - 30px);scrollbar-width:thin}
+.pd-managed .pd-gallery button{width:48px;height:48px;background:#f4ead8;border-radius:12px;transition:transform .26s var(--ease),border-color .22s,background-color .22s}
+.pd-managed .pd-gallery button[aria-pressed="true"]{border-color:#875a26;background:#fff}
+.pd-managed .pd-gallery button:focus-visible{outline-offset:-4px}
+.pd-managed .pd-gallery button:active{transform:scale(.91)}
+.pd-managed .pd-gallery button img{border-radius:8px;transition:none}
+.pd-managed .pda{position:relative;isolation:isolate;display:grid;place-items:center;flex-shrink:0;width:100%;min-height:55px;margin-top:6px;padding:11px 48px;border:1px solid #382d21;border-radius:17px;background:#2e251b;color:#fffaf2;box-shadow:0 5px 13px #30221427,inset 0 1px #ffffff28;font:650 15px/1.25 system-ui,sans-serif;letter-spacing:0;text-transform:none;transition:transform .3s var(--ease),background-color .25s,box-shadow .25s,color .25s}
+.pd-managed .pda:not(:disabled)::after{content:"";position:absolute;right:18px;width:8px;height:8px;border-right:1.6px solid;border-top:1.6px solid;transform:rotate(45deg);transition:translate .28s var(--ease)}
+.pd-managed .pda:active:not(:disabled){transform:scale(.975);box-shadow:inset 0 2px 4px #19130b64}
+.pd-managed .pda:disabled{background:#eee5d8;color:#685a4b;border-color:#e2d6c6;box-shadow:none;opacity:1;cursor:not-allowed}
+.pd-managed .pdnote{color:#706354}
+@media(hover:hover){
+ .pd-managed .pdx:hover{background:#35291e;color:#fffaf2}
+ .pd-picker .pdsel:hover{border-color:#aa8557}
+ .pd-managed .pd-gallery button:not([aria-pressed="true"]):hover{border-color:#bd9c6e}
+ .pd-managed .pda:hover:not(:disabled){background:#463321;box-shadow:0 7px 17px #30221435,inset 0 1px #ffffff20}
+ .pd-managed .pda:hover:not(:disabled)::after{translate:3px 0}
+}
+@media(max-width:640px){
+ .pdetail.pd-managed{width:100%;max-height:94dvh;border-radius:25px 25px 0 0;overscroll-behavior-y:contain}
+ .pd-managed .pdmedia{min-height:0;aspect-ratio:auto;height:clamp(200px,37dvh,370px)}
+ .pd-managed .pdinfo{padding:18px max(19px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(19px,env(safe-area-inset-left));justify-content:start;gap:7px}
+ .pd-managed .pdinfo h3{text-wrap:initial}
+ .pd-managed .pdx{top:12px;right:max(12px,env(safe-area-inset-right))}
+}
+@media(prefers-reduced-motion:reduce){
+ .pd-managed :is(.pdx,.pda,.pdsel,.pd-gallery button):active,.pd-picker:focus-within .pd-picker-chevron{transform:none}
+ .pd-managed .pda:hover:not(:disabled)::after{translate:0}
+}
