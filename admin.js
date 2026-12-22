@@ -24,7 +24,7 @@ var toastT;function toast(t,err){var el=$('toast');$('toastT').textContent=t;el.
 function errMsg(e){return (e&&(e.message||e.error_description||e))+' '}
 
 /* ---------- estado ---------- */
-var S={session:null,tab:'pedidos',ofilter:'pendente',q:'',cats:[],prods:[],bans:[],sets:{},orders:[],busy:false};
+var S={session:null,tab:'pedidos',ofilter:'pendente',q:'',lowOnly:false,cats:[],prods:[],bans:[],sets:{},orders:[],busy:false};
 
 async function loadCatalog(){
   var r=await Promise.all([
@@ -213,14 +213,22 @@ function prodPriceTxt(p){
   if(p.price!=null)return '<b style="color:var(--gold2)">R$ '+brl(p.price)+'</b>';
   return '<span style="color:var(--mut)">sem preço</span>';
 }
+function isLowStock(p){return p.active&&p.stock!=null&&p.stock<=2}
 function prodsHtml(){
-  var q=S.q.toLowerCase();
-  var list=S.prods.filter(function(p){if(!q)return true;return (p.name+' '+(p.cor||'')+' '+banhoTxt(p.banho)).toLowerCase().indexOf(q)>-1});
-  var low=S.prods.filter(function(p){return p.stock!=null&&p.stock<=2&&p.active}).length;
-  return '<div class="sechead"><h2>Produtos <span style="font-size:13px;color:var(--mut);font-family:var(--fb);font-weight:400">'+S.prods.length+' cadastrados'+(low?' · '+low+' com estoque baixo':'')+'</span></h2>'+
+  return '<div class="sechead"><h2>Produtos <span style="font-size:13px;color:var(--mut);font-family:var(--fb);font-weight:400">'+S.prods.length+' cadastrados</span></h2>'+
   '<button class="btn solid sm" id="pnew">+ Novo</button></div>'+
-  '<div class="field"><input id="pq" type="search" placeholder="Buscar produto…" value="'+esc(S.q)+'"></div>'+
-  (list.length?list.map(function(p){
+  '<div class="prodfilters"><div class="field"><input id="pq" type="search" aria-label="Buscar produto" placeholder="Buscar produto…" value="'+esc(S.q)+'"></div>'+
+  '<button type="button" class="chip" id="plow" aria-pressed="'+S.lowOnly+'" aria-controls="plist">Estoque baixo <span id="plow-count"></span></button></div>'+
+  '<p id="plow-hint" class="plow-hint" hidden>Produtos visíveis na vitrine com até 2 unidades.</p>'+
+  '<div id="plist"></div>';
+}
+function prodListHtml(){
+  var q=S.q.trim().toLowerCase();
+  var list=S.prods.filter(function(p){
+    return (!S.lowOnly||isLowStock(p))&&(!q||(p.name+' '+(p.cor||'')+' '+banhoTxt(p.banho)).toLowerCase().indexOf(q)>-1);
+  });
+  if(S.lowOnly)list.sort(function(a,b){return a.stock-b.stock});
+  return list.length?list.map(function(p){
     return '<div class="card"><div class="orow">'+
     '<span data-edit-p="'+p.id+'">'+thumbHtml(p.img)+'</span>'+
     '<div class="grow" data-edit-p="'+p.id+'"><div class="t1">'+esc(p.name)+(p.active?'':' <span class="pill cancelada">oculto</span>')+(p.sold_out?' <span class="pill pendente">esgotado</span>':'')+'</div>'+
@@ -229,11 +237,19 @@ function prodsHtml(){
     (p.stock!=null?'<span class="step'+(p.stock<=2?' low':'')+'"><button data-st="-1" data-p="'+p.id+'" aria-label="Diminuir">−</button><b>'+p.stock+'</b><button data-st="1" data-p="'+p.id+'" aria-label="Aumentar">+</button></span>':'')+
     '<label class="sw" title="Mostrar na vitrine"><input type="checkbox" data-act="'+p.id+'"'+(p.active?' checked':'')+'><i></i></label>'+
     '</div></div>';
-  }).join(''):'<div class="empty">Nenhum produto encontrado.</div>');
+  }).join(''):'<div class="empty">'+(S.lowOnly?(q?'Nenhum produto com estoque baixo para essa busca.':'Nenhum produto com estoque baixo.'):'Nenhum produto encontrado.')+'</div>';
 }
 function wireProds(){
-  $('pq').oninput=function(){S.q=this.value;var v=this.selectionStart;renderTab().then(function(){var el=$('pq');if(el){el.focus();el.setSelectionRange(v,v)}})};
+  $('pq').oninput=function(){S.q=this.value;renderProdList()};
   $('pnew').onclick=function(){prodEditor(null)};
+  $('plow').onclick=function(){S.lowOnly=!S.lowOnly;renderProdList()};
+  renderProdList();
+}
+function renderProdList(){
+  $('plow').setAttribute('aria-pressed',String(S.lowOnly));
+  $('plow-count').textContent=S.prods.filter(isLowStock).length;
+  $('plow-hint').hidden=!S.lowOnly;
+  $('plist').innerHTML=prodListHtml();
   document.querySelectorAll('[data-edit-p]').forEach(function(el){el.onclick=function(){prodEditor(el.getAttribute('data-edit-p'))}});
   document.querySelectorAll('[data-st]').forEach(function(b){b.onclick=async function(){
     var id=b.getAttribute('data-p'),d=+b.getAttribute('data-st');
@@ -241,7 +257,8 @@ function wireProds(){
     if(!p||p.stock==null)return;
     var nv=Math.max(0,p.stock+d);
     if(nv===p.stock)return;
-    p.stock=nv;renderTab();
+    p.stock=nv;renderProdList();
+    if(S.lowOnly&&!isLowStock(p))$('plow').focus();
     var r=await sb.from('products').update({stock:nv,updated_at:new Date().toISOString()}).eq('id',id);
     if(r.error){toast('Erro ao salvar estoque',true);await loadCatalog();renderTab()}
   }});
@@ -250,6 +267,10 @@ function wireProds(){
     var r=await sb.from('products').update({active:sw.checked,updated_at:new Date().toISOString()}).eq('id',id);
     if(r.error){toast('Erro: '+errMsg(r.error),true);sw.checked=!sw.checked;return}
     var p=null;S.prods.forEach(function(x){if(x.id===id)p=x});if(p)p.active=sw.checked;
+    if($('plist')){
+      if(S.lowOnly){renderProdList();$('plow').focus()}
+      else $('plow-count').textContent=S.prods.filter(isLowStock).length;
+    }
     toast(sw.checked?'Produto visível na vitrine':'Produto oculto da vitrine');
   }});
 }
