@@ -462,7 +462,7 @@ function prodListHtml(){
     '<div class="grow" data-edit-p="'+p.id+'"><div class="t1">'+esc(p.name)+(p.active?'':' <span class="pill cancelada">oculto</span>')+(p.sold_out?' <span class="pill pendente">esgotado</span>':'')+'</div>'+
     '<div class="t2">'+esc(catName(p.category_id))+clsTxt(p)+' · '+prodPriceTxt(p)+'</div>'+
     (p.wholesale_price!=null?'<div class="t2">Atacado: R$ '+brl(p.wholesale_price)+'</div>':'')+'</div>'+
-    (p.stock!=null?'<span class="step'+(p.stock<=2?' low':'')+'"><button data-st="-1" data-p="'+p.id+'" aria-label="Diminuir">−</button><b>'+p.stock+'</b><button data-st="1" data-p="'+p.id+'" aria-label="Aumentar">+</button></span>':'')+
+    (Array.isArray(p.variant_stock)?'<button type="button" class="step vstock-total'+(p.stock<=2?' low':'')+'" data-edit-p="'+esc(p.id)+'" title="Editar estoque por variação"><b>'+p.stock+'</b> no total</button>':p.stock!=null?'<span class="step'+(p.stock<=2?' low':'')+'"><button data-st="-1" data-p="'+p.id+'" aria-label="Diminuir">−</button><b>'+p.stock+'</b><button data-st="1" data-p="'+p.id+'" aria-label="Aumentar">+</button></span>':'')+
     '<label class="sw" title="Mostrar na vitrine"><input type="checkbox" data-act="'+p.id+'"'+(p.active?' checked':'')+'><i></i></label>'+
     '</div></div>';
   }).join(''):'<div class="empty">'+(S.lowOnly?(q?'Nenhum produto com estoque baixo para essa busca.':'Nenhum produto com estoque baixo.'):'Nenhum produto encontrado.')+'</div>';
@@ -482,7 +482,7 @@ function renderProdList(){
   document.querySelectorAll('[data-st]').forEach(function(b){b.onclick=async function(){
     var id=b.getAttribute('data-p'),d=+b.getAttribute('data-st');
     var p=null;S.prods.forEach(function(x){if(x.id===id)p=x});
-    if(!p||p.stock==null)return;
+    if(!p||p.stock==null||Array.isArray(p.variant_stock))return;
     var nv=Math.max(0,p.stock+d);
     if(nv===p.stock)return;
     p.stock=nv;renderProdList();
@@ -508,6 +508,8 @@ function prodEditor(id){
   var p=id?null:{id:null,category_id:S.cats[0]&&S.cats[0].id,name:'',description:'',price:null,promo_price:null,wholesale_price:null,stock:null,badge:'',availability:'Consulte disponibilidade',img:'',images:[],opts:[],cor:'',banho:'',featured:null,best:false,active:true,sold_out:false};
   if(id){S.prods.forEach(function(x){if(x.id===id)p=JSON.parse(JSON.stringify(x))})}
   if(!p){toast('Produto não encontrado',true);return}
+  var enableVariants=S.sets.variant_stock_editor==='1';
+  var managed=Array.isArray(p.variant_stock);
   var imgs=(p.images&&p.images.length?p.images.slice():[]);
   if(p.img&&imgs.indexOf(p.img)===-1)imgs.unshift(p.img);
   openModal(id?'Editar produto':'Novo produto',
@@ -528,7 +530,13 @@ function prodEditor(id){
   '<div class="frow"><div class="field"><label>Estoque</label><input id="pst" inputmode="numeric" placeholder="—" value="'+(p.stock!=null?p.stock:'')+'"><div class="hint">Vazio = sem controle de estoque</div></div>'+
   '<div class="field"><label>Disponibilidade (texto)</label><input id="pav" value="'+esc(p.availability||'')+'" maxlength="60"></div></div>'+
   '<div class="field"><label>Descrição</label><textarea id="pd" rows="3" maxlength="300">'+esc(p.description||'')+'</textarea></div>'+
-  '<div class="field"><label>Variações (letra, tamanho…)</label><div id="popts"></div><button class="btn ghost sm" id="paddopt">+ Adicionar variação</button></div>'+
+  '<div class="field" id="pLegacyOpts"><label>Variações (letra, tamanho…)</label><div id="popts"></div><button class="btn ghost sm" id="paddopt">+ Adicionar variação</button></div>'+
+  ((enableVariants||managed)?'<section class="vstock-card" aria-labelledby="pvar-title"><div class="vstock-intro"><h3 id="pvar-title">Estoque e fotos por variação</h3><p>Use para letras, cores ou combinações como “A / Dourado”.</p></div>'+
+  '<label class="vstock-switch"><input type="checkbox" id="pUseVariants" '+(managed?'checked ':'')+((managed||!enableVariants)?'disabled':'')+'> Controlar estoque por variação</label>'+
+  '<div id="pVariantPanel" hidden><p class="vstock-help">O cliente escolhe uma das opções abaixo. Se uma opção não tiver fotos, mostramos as fotos gerais do produto.</p>'+
+  '<p class="vstock-help" id="pVariantLegacy" hidden>As opções antigas ficam guardadas, mas na vitrine passam a valer as opções daqui. O estoque geral antigo não será dividido automaticamente.</p>'+
+  '<div class="vstock-rows" id="pVariantRows"></div><button class="btn ghost sm" type="button" id="pNewVariant">+ Adicionar opção</button>'+
+  '<p class="vstock-summary" id="pVariantTotal" role="status"></p></div></section>':'')+
   '<div class="frow"><div class="field"><label>Destaque da home</label><select id="pft"><option value="">Não</option><option value="1"'+(p.featured===1?' selected':'')+'>Destaque 1</option><option value="2"'+(p.featured===2?' selected':'')+'>Destaque 2</option><option value="3"'+(p.featured===3?' selected':'')+'>Destaque 3</option></select></div>'+
   '<div class="field"><label>Vitrine</label><label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:600"><span class="sw"><input type="checkbox" id="pbest"'+(p.best?' checked':'')+'><i></i></span>Mais vendido</label>'+
   '<label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:600;margin-top:10px"><span class="sw"><input type="checkbox" id="pact"'+(p.active?' checked':'')+'><i></i></span>Visível na vitrine</label>'+
@@ -564,7 +572,7 @@ function renderImgs(imgs,tid){
   box.querySelectorAll('[data-img-capa]').forEach(function(b){b.onclick=function(){var x=+b.getAttribute('data-img-capa');var k=imgs.splice(x,1)[0];imgs.unshift(k);renderImgs(imgs,tid)}});
 }
 function wireProdEditor(p,imgs){
-  var costInput=$('pcost'), costOriginal=null;
+  var costInput=$('pcost'), costOriginal=null, variants=wireVariantEditor(p);
   if(p.id)(async function(){
     try{
       var r=await sb.from('product_costs').select('unit_cost').eq('product_id',p.id).maybeSingle();
@@ -607,6 +615,7 @@ function wireProdEditor(p,imgs){
     if(promo!=null&&price==null){toast('Para promoção, preencha também o preço normal',true);return}
     if(promo!=null&&promo>=price){toast('A promoção precisa ser menor que o preço normal',true);return}
     var stv=$('pst').value.trim();var stock=stv===''?null:Math.max(0,parseInt(stv,10)||0);
+    var variantRows=variants.collect();if(variantRows===false)return;
     var opts=p.opts.filter(function(o){return o.l&&o.l.trim()}).map(function(o,x){
       var oo={k:'opt'+x,l:o.l.trim(),t:o.t,req:o.req?1:0};
       if(o.t==='choices')oo.c=(o.c||[]).filter(Boolean);
@@ -624,7 +633,9 @@ function wireProdEditor(p,imgs){
     try{
       var args={p_product:row,p_wholesale:wholesale};
       if(changeCost)args.p_unit_cost=unitCost;
-      var r=await sb.rpc(changeCost?'save_product_with_cost':'save_product_prices',args);
+      var operation=changeCost?'save_product_with_cost':'save_product_prices';
+      if(variantRows){operation='save_product_with_variants';args.p_variants=variantRows;args.p_expected_updated_at=p.updated_at||null;args.p_change_cost=changeCost}
+      var r=await sb.rpc(operation,args);
       if(r.error)throw r.error;
       toast(p.id?'Produto salvo ✨':'Produto cadastrado ✨');
       await loadCatalog();closeModal();renderTab();
@@ -636,6 +647,71 @@ function wireProdEditor(p,imgs){
     if(r.error){toast('Erro: '+errMsg(r.error),true);return}
     toast('Produto excluído');await loadCatalog();closeModal();renderTab();
   };
+}
+
+function wireVariantEditor(p){
+  var control=$('pUseVariants');if(!control)return{collect:function(){return null}};
+  var box=$('pVariantRows'), panel=$('pVariantPanel'), general=$('pst'), old=$('pLegacyOpts'), pending=0;
+  var editing=S.sets.variant_stock_editor==='1';
+  var rows=Array.isArray(p.variant_stock)?p.variant_stock.map(function(v){return{id:v.id,label:v.label,qty:String(v.qty),photos:(v.photos||[]).slice()}}):[];
+  function validAmount(q){return /^(0|[1-9][0-9]{0,4})$/.test(q)}
+  function summarize(){
+    var complete=rows.length>0&&rows.every(function(row){return validAmount(row.qty)});
+    var sum=rows.reduce(function(a,v){return a+(validAmount(v.qty)?Number(v.qty):0)},0);
+    $('pVariantTotal').textContent=complete?'Estoque total: '+sum+(sum===1?' unidade':' unidades'):'Preencha o saldo de cada opção. Use 0 para esgotada.';
+    general.value=complete?String(sum):'';
+  }
+  function add(){if(rows.length>=120){toast('Limite de 120 variações por produto.',true);return};rows.push({id:crypto.randomUUID(),label:'',qty:'',photos:[]});render();var f=box.querySelectorAll('[data-vlabel]');f[f.length-1].focus()}
+  function render(){
+    box.innerHTML=rows.map(function(v,i){
+      var photos=v.photos.map(function(key,n){return '<div class="vstock-photo"><img src="'+esc(imgSrc(key))+'" alt="Foto '+(n+1)+'"><button type="button" data-vr-photo="'+n+'" aria-label="Remover foto '+(n+1)+'">×</button></div>'}).join('');
+      return '<section class="vstock-row" data-vi="'+i+'" aria-label="Opção '+(i+1)+'"><div class="vstock-top"><div class="field"><label for="vlabel'+i+'">Opção</label><input id="vlabel'+i+'" data-vlabel maxlength="85" placeholder="Ex.: Letra A" value="'+esc(v.label)+'"></div>'+
+        '<div class="field"><label for="vqty'+i+'">Quantidade</label><input id="vqty'+i+'" data-vqty inputmode="numeric" maxlength="5" placeholder="0" value="'+esc(v.qty)+'"></div></div>'+
+        (photos?'<div class="vstock-photos">'+photos+'</div>':'<p class="vstock-muted">Sem fotos próprias. Usa as fotos gerais.</p>')+
+        '<div class="vstock-actions"><button type="button" class="btn ghost sm" data-vphoto>Enviar fotos</button><button type="button" class="btn ghost sm" data-vcopy>Copiar fotos gerais</button><button type="button" class="btn danger sm" data-vremove>Remover opção</button><input type="file" data-vfile accept="image/*" multiple hidden></div></section>';
+    }).join('');
+    box.querySelectorAll('[data-vi]').forEach(function(node){
+      var i=Number(node.dataset.vi),row=rows[i],file=node.querySelector('[data-vfile]');
+      node.querySelector('[data-vlabel]').oninput=function(){row.label=this.value};
+      node.querySelector('[data-vqty]').oninput=function(){row.qty=this.value;summarize()};
+      node.querySelector('[data-vremove]').onclick=function(){if(pending)return;rows.splice(i,1);render();$('pNewVariant').focus()};
+      node.querySelector('[data-vcopy]').onclick=function(){
+        if(pending)return;
+        var list=Array.from($('pimgs').querySelectorAll('.imgcell img')).map(function(x){var src=x.getAttribute('src');var k=Object.keys(MI).find(function(name){return MI[name]===src});return k||src}).filter(Boolean);
+        if(!list.length){toast('Adicione fotos gerais primeiro.',true);return}
+        row.photos=Array.from(new Set(row.photos.concat(list))).slice(0,6);render();
+      };
+      node.querySelectorAll('[data-vr-photo]').forEach(function(b){b.onclick=function(){if(pending)return;row.photos.splice(Number(b.dataset.vrPhoto),1);render()}});
+      node.querySelector('[data-vphoto]').onclick=function(){if(!pending)file.click()};
+      file.onchange=async function(){
+        var batch=Array.from(this.files||[]).slice(0,6-row.photos.length);if(!batch.length){if(this.files.length)toast('Até 6 fotos por opção.',true);return}
+        pending++;toast('Enviando fotos da opção…');
+        for(var j=0;j<batch.length;j++){try{row.photos.push(await uploadImage(batch[j]))}catch(e){toast('Foto não enviada: '+errMsg(e),true)}}
+        pending--;if(box.isConnected)render();
+      };
+    });
+    if(!editing) box.querySelectorAll('input,button').forEach(function(el){el.disabled=true});
+    summarize();
+  }
+  var generalBefore=general.value;
+  function sync(){
+    var on=control.checked;panel.hidden=!on;old.hidden=on;general.readOnly=on;
+    $('pVariantLegacy').hidden=!p.opts.length;$('pNewVariant').disabled=!editing;
+    if(on)render();else general.value=generalBefore;
+  }
+  control.onchange=function(){if(control.checked)generalBefore=general.value;if(control.checked&&!rows.length)add();sync()};$('pNewVariant').onclick=add;sync();
+  return {collect:function(){
+    if(!control.checked||!editing)return null;
+    if(pending){toast('Aguarde o envio das fotos antes de salvar.',true);return false}
+    if(!rows.length){toast('Adicione pelo menos uma opção.',true);return false}
+    var names=new Set();
+    for(var i=0;i<rows.length;i++){
+      var v=rows[i],key=v.label.trim().toLocaleLowerCase('pt-BR');
+      if(!key||names.has(key)||!validAmount(v.qty)){toast('Preencha nome único e quantidade em cada opção.',true);box.querySelectorAll(!key||names.has(key)?'[data-vlabel]':'[data-vqty]')[i].focus();return false}
+      names.add(key);
+    }
+    return rows.map(function(v){return{id:v.id,label:v.label.trim(),qty:Number(v.qty),photos:v.photos}});
+  }};
 }
 
 /* upload com redução de tamanho no aparelho */
