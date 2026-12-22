@@ -217,3 +217,120 @@ main{padding:18px 16px 110px;max-width:760px;margin:0 auto}
   .mbox,.mscrim,.skel{animation:none}
   .btn,.toast,.sw i,.sw i:after{transition:none}
 }
+
+/* Área de trabalho: o painel de celular e o login continuam com o layout original. */
+@media (min-width: 900px) {
+  #app:has(> #tnav){
+    --rail:clamp(200px,18vw,248px);
+    --rail-bg:#2c251d;
+    --paper:#f7f4ee;
+    --accent:#8a5a1c;
+    --mut:#6b6054;
+    display:grid;
+    grid-template-columns:var(--rail) minmax(0,1fr);
+    grid-template-rows:68px minmax(0,1fr);
+    height:100dvh;
+    background:var(--paper);
+  }
+  #app > .topbar{
+    grid-column:1/-1;
+    padding:0 28px 0 20px;
+    border-bottom:1px solid var(--ln);
+    gap:11px;
+    background:linear-gradient(to right,var(--rail-bg) 0 var(--rail),var(--wh) var(--rail));
+  }
+  #app > .topbar .logo{width:38px;height:38px;flex:none}
+  #app > .topbar .tt{color:#fff9ec;font-size:13px;letter-spacing:.07em}
+  #app > .topbar .tt small{color:#dfcdb1;font-size:11px;margin-top:4px;letter-spacing:.03em}
+  #app > .topbar a.vt{
+    color:#674614;border:1px solid #e1d3bc;border-radius:8px;
+    padding:8px 13px;background:#faf5ec;
+  }
+  #app > .topbar a.vt:hover{background:#f0e5d3}
+  #app > #tnav{
+    position:static;grid-column:1;grid-row:2;z-index:auto;
+    flex-direction:column;align-items:stretch;gap:5px;
+    border:0;padding:25px 12px 16px;overflow:auto;background:var(--rail-bg);
+  }
+  #app > #tnav::before{
+    content:'GERENCIAR LOJA';display:block;padding:0 11px 7px;
+    color:#d8bea0;font-size:10px;font-weight:700;letter-spacing:.15em;
+  }
+  #app > #tnav button{
+    flex:none;flex-direction:row;gap:12px;min-height:44px;
+    padding:9px 11px;border:1px solid transparent;border-radius:8px;
+    color:#f1e5d3;font-size:14px;letter-spacing:0;text-align:left;
+  }
+  #app > #tnav button svg{width:19px;height:19px;flex:none}
+  #app > #tnav button:hover{background:#40352a}
+  #app > #tnav button.on{background:#efe2ca;border-color:#efe2ca;color:#4e3211}
+  #app > #tnav .nbadge{
+    position:static;margin-left:auto;min-width:22px;height:22px;
+    padding:0 6px;background:#f6d9a3;color:#542f06;font-size:11px;
+  }
+  #app > #tnav button.on .nbadge{background:#7a4c17;color:#fff}
+  #app > #view{
+    grid-column:2;grid-row:2;width:100%;max-width:none;margin:0;
+    padding:30px clamp(24px,3.3vw,56px) 48px;
+    overflow-y:auto;scrollbar-gutter:stable;min-width:0;
+  }
+  #view > .sechead{
+    min-height:72px;margin:0 0 19px;gap:18px;
+    padding:0 0 15px;border-bottom:1px solid #e4d9c8;
+  }
+  #view > .sechead h2{font-size:clamp(28px,2.5vw,39px);line-height:1.1;min-width:0}
+  #view > .sechead h2 span{display:block;margin-top:7px;line-height:1.25}
+  #view > .sechead .btn{min-height:40px;padding:8px 15px;white-space:nowrap}
+  #view > .field:has(#pq){max-width:390px}
+  #view #pq{background:var(--wh);border-color:#dfd3c1}
+  #view > .chips{gap:7px;padding-bottom:15px}
+  #view .chip{min-height:38px;padding:7px 15px}
+  #view .chip:not(.on):hover,#view .btn.ghost:hover{background:#f6ecdc;color:#674614}
+  #view > .card{
+    margin:0 0 8px;padding:12px 16px;border-radius:9px;border-color:#e6ddcf;
+  }
+  #view > .card:has(.orow){transition:border-color .15s,background-color .15s}
+  #view > .card:has(.orow):hover{border-color:#ccae7e;background:#fffdf8}
+  #view .orow{gap:14px;min-height:42px}
+  #view .orow .t1{font-size:15px;white-space:normal;overflow-wrap:anywhere}
+  #view .orow .t2{font-size:13px;overflow-wrap:anywhere}
+  #view .orow .thumb{border-radius:7px}
+  #view [data-open-order],#view [data-edit-p],#view [data-edit-b],#view [data-edit-c]{cursor:pointer}
+  #view .orow .grow:is([data-edit-p],[data-edit-b],[data-edit-c])::after{
+    content:'Editar ›';display:inline-block;margin-top:3px;
+    color:var(--accent);font-size:12px;font-weight:700;
+  }
+  #view .orow .grow:is([data-edit-p],[data-edit-b],[data-edit-c]):hover::after{text-decoration:underline}
+  #view > .empty{background:var(--wh);border:1px dashed #d9c8ad;border-radius:9px}
+  #view > .card:has(#ssave),#view > .card:has(#spw),#view > .card:has(#sout){padding:19px}
+  #view .btn.gold{background:#895a19}
+  #view button:focus-visible,#view :is(.sw):has(input:focus-visible),#app > .topbar a:focus-visible{
+    outline:2px solid #875916;outline-offset:2px;
+  }
+  #app > #tnav button:focus-visible{outline:2px solid #efd3a0;outline-offset:2px}
+  body:has(#app > #tnav) .mbox{
+    inset:5dvh auto auto 50%;height:auto;max-height:90dvh;width:min(720px,calc(100vw - 64px));
+    border-radius:12px;scroll-padding-top:64px;animation:fade .18s;
+  }
+  body:has(#app > #tnav) .mhead{background:#fff;padding:13px 20px}
+  body:has(#app > #tnav) .mbody{padding:20px 20px 28px}
+  body:has(#app > #tnav) .toast{left:auto;right:24px;bottom:24px;transform:translateY(16px)}
+  body:has(#app > #tnav) .toast.on{transform:translateY(0)}
+}
+@media (min-width: 1200px) {
+  #view:has(#bnew,#cnew,#ssave){
+    display:grid;align-content:start;align-items:start;gap:10px 12px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #view:has(#bnew,#cnew,#ssave) > :not(.card){grid-column:1/-1}
+  #view:has(#bnew,#cnew,#ssave) > .sechead{margin-bottom:2px}
+  #view:has(#bnew,#cnew,#ssave) > .card{margin-bottom:0}
+  #view:has(#ssave){grid-template-rows:auto auto auto 1fr}
+  #view > .card:has(#ssave){grid-row:2/span 3}
+  #view > .card:has(#spw){grid-column:2;grid-row:2}
+  #view > .card:has(#sout){grid-column:2;grid-row:3}
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  #view > .card,#view .btn,body:has(#app > #tnav) .toast{transition:none}
+  body:has(#app > #tnav) .mbox,body:has(#app > #tnav) .mscrim,#view .skel{animation:none}
+}
