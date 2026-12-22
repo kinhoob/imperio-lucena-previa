@@ -123,7 +123,12 @@ main{padding:18px 16px 110px;max-width:760px;margin:0 auto}
 /* variações no editor */
 .optrow{background:var(--wh);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:8px}
 .optrow .frow{margin-bottom:8px}
-.optrow .rm{color:var(--bad);font-size:12px;font-weight:700}
+.optrow .field{min-width:0}
+.optrow .frow:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;margin-bottom:0}
+.optrow .frow:last-child>label{display:inline-flex;align-items:center;gap:7px;min-height:40px;margin:0;padding:0 4px;color:var(--ink);letter-spacing:0;text-transform:none}
+.optrow input[data-o-r]{flex:none;width:18px;height:18px;margin:0;padding:0;accent-color:#805717}
+.optrow .rm{min-height:40px;padding:0 10px;border-radius:9px;background:#f9eeea;color:var(--bad);font-size:13px;font-weight:700;white-space:nowrap}
+.optrow .rm:focus-visible,.optrow input[data-o-r]:focus-visible{outline:2px solid #805717;outline-offset:2px}
 
 /* pedido no detalhe */
 .kv{display:flex;gap:8px;font-size:13.5px;padding:5px 0;border-bottom:1px dashed var(--ln)}
@@ -201,9 +206,8 @@ main{padding:18px 16px 110px;max-width:760px;margin:0 auto}
   .optrow .frow:first-child{grid-template-columns:minmax(0,1fr) auto}
   .optrow .frow:last-child{grid-template-columns:minmax(0,1fr) auto;row-gap:5px;margin-bottom:0}
   .optrow .frow:last-child>.field{grid-column:1/-1}
-  .optrow label:has([data-o-r]){display:flex;align-items:center;gap:8px;width:max-content;min-height:44px;padding:0 6px!important;font-size:14px!important;letter-spacing:0;color:var(--ink);margin:0}
-  .optrow input[type=checkbox]{width:19px;height:19px;accent-color:#805717}
-  .optrow .rm{min-height:44px;padding:0 12px;border-radius:9px;background:#f9eeea;font-size:13px}
+  .optrow .frow:last-child>label{justify-self:start;min-height:44px}
+  .optrow .rm{justify-self:end;min-height:44px;padding-inline:12px}
   .optrow input:disabled{opacity:.72}
   #paddopt{width:100%;border-color:var(--mobile-line)}
   #psave{position:fixed;z-index:3;bottom:calc(10px + env(safe-area-inset-bottom));left:max(var(--mobile-gutter),env(safe-area-inset-left));right:max(var(--mobile-gutter),env(safe-area-inset-right));width:auto;min-height:48px;box-shadow:0 0 0 7px var(--bg),0 0 0 8px var(--ln);border-radius:10px}
