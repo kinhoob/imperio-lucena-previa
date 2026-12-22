@@ -5,8 +5,14 @@ const db = new PGlite();
 try {
   await db.exec('create schema private; create role anon; create role authenticated; create role service_role;');
   await db.exec(await readFile(new URL('../supabase/migrations/20261218213000_freight_estimate_quota.sql', import.meta.url), 'utf8'));
+  await db.exec('create table public.products(category_id text)');
+  await db.exec(await readFile(new URL('../supabase/migrations/20261222204415_catalog_category_index_and_quota_policy.sql', import.meta.url), 'utf8'));
+  assert.equal((await db.query("select to_regclass('public.products_category_id_idx') is not null as ok")).rows[0].ok, true);
+  // Exercise RLS even if a later migration accidentally grants read access.
+  await db.exec("grant usage on schema private to anon, authenticated; grant select on private.freight_estimate_quota to anon, authenticated");
   for (const role of ['anon', 'authenticated']) {
     await db.exec(`set role ${role}`);
+    assert.equal((await db.query('select * from private.freight_estimate_quota')).rows.length, 0);
     await assert.rejects(db.query('select public.reserve_freight_estimate()'), { code: '42501' });
     await db.exec('reset role');
   }

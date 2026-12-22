@@ -9,7 +9,7 @@ if(screenshots)await mkdir(screenshots,{recursive:true});
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png'};
 const routes={'/':'index.html','/produtos/':'produtos/index.html','/categorias/aneis/':'_layouts/category.html'};
 const server=createServer(async(req,res)=>{
- try{const url=new URL(req.url,'http://localhost'),filename=path.resolve(root,routes[url.pathname]||'.'+url.pathname);if(!filename.startsWith(root+'/'))return res.writeHead(403).end();
+ try{const url=new URL(req.url,'http://localhost'),filename=path.resolve(root,routes[url.pathname]||'.'+url.pathname);if(!filename.startsWith(root+path.sep))return res.writeHead(403).end();
   res.writeHead(200,{'Content-Type':types[path.extname(filename)]||'application/octet-stream'}).end(await readFile(filename));
  }catch{if(!res.headersSent)res.writeHead(404);res.end()}
 });
