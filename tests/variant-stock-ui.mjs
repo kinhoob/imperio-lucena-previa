@@ -31,22 +31,43 @@ const fakeSetup=String.raw`
 })();`;
 try{
 for(const width of [320,390,900,1440]){
- const context=await browser.newContext({viewport:{width,height:width<600?844:1000},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'});
+ const context=await browser.newContext({viewport:{width,height:width<600?844:1000},isMobile:width<600,hasTouch:width<600,reducedMotion:width===1440?'no-preference':'reduce'});
  const init={tables:{categories:[{id:'aneis',name:'Anéis'}],products:catalog,banners:[],orders:[],product_costs:[{unit_cost:'7.25'}],settings:[{key:'variant_stock_editor',value:'1'},{key:'preview_mode',value:'0'},{key:'whatsapp',value:'5500000000000'}]},calls:[],upload:[]};
  await context.addInitScript(value=>{window.demo=value},init);
  const resized=await readFile(path.join(root,'assets/aneis-par.jpg'));
  await context.route('**/*',async route=>{const u=new URL(route.request().url());if(u.pathname==='/supabase-config.js')return route.fulfill({body:fakeSetup,contentType:'application/javascript'});if(u.origin===base)return route.continue();if(u.origin==='https://demovariants.supabase.co')return route.fulfill({body:resized,contentType:'image/jpeg'});return route.abort()});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const shot=async name=>{if(screenshots&&(width===390||width===1440)){await page.locator('#toast.on').waitFor({state:'hidden'});await page.screenshot({path:`${screenshots}/${name}-${width}.png`,animations:'disabled'})}};
- await page.goto(base+'/produtos/');await page.locator('[data-open="ring"]').first().click();
+ await page.goto(base+'/produtos/');const card=page.locator('[data-open="ring"]').first();await card.click();
+ const picker=page.getByRole('combobox',{name:'Escolha a variação'});
+ assert.equal(await picker.getAttribute('aria-describedby'),'pdVariantNote');
+ assert.equal(await picker.evaluate(el=>el.tagName),'SELECT');
  assert.match(await page.locator('#pdImg').getAttribute('src'),/aneis-bandeja/);
+ if(width===1440){
+  await page.keyboard.press('Tab');await picker.evaluate(el=>{if(document.activeElement!==el)throw Error('Tab não focou o seletor nativo')});
+  assert.equal(await picker.evaluate(el=>el.matches(':focus-visible')),true);
+  await page.keyboard.press('ArrowDown');assert.equal(await picker.inputValue(),a);
+  await page.getByRole('status').filter({hasText:'Opção disponível.'}).waitFor();
+  assert.ok(await page.locator('#pdImg').evaluate(el=>el.getAnimations().some(animation=>animation.effect?.getKeyframes().some(frame=>frame.opacity==='0.73'))));
+  await page.keyboard.press('ArrowDown');assert.equal(await picker.inputValue(),b);
+  assert.equal(await page.locator('#pdAdd').isDisabled(),true);
+  await page.keyboard.press('Escape');assert.equal(await page.locator('#pdetail').evaluate(el=>el.classList.contains('on')),false);
+  assert.equal(await card.evaluate(el=>document.activeElement===el),true);
+  await page.keyboard.press('Enter');await picker.waitFor();
+ }
  await page.locator('#pdAdd').click();assert.ok(await page.locator('#pdVariant').evaluate(el=>document.activeElement===el));
  await page.locator('#pdVariant').selectOption(a);assert.match(await page.locator('#pdImg').getAttribute('src'),/aneis-par/);
+ if(width!==1440)assert.equal(await page.locator('#pdImg').evaluate(el=>el.getAnimations().length),0);
+ assert.equal(await page.locator('.pd-picker').getAttribute('data-state'),'available');
  await page.locator('#pdGallery button').nth(1).click();assert.match(await page.locator('#pdImg').getAttribute('src'),/aneis-bandeja/);
  await page.locator('#pdGallery button').nth(0).click();
+ await page.locator('#pdImg').click({position:{x:50,y:50}});
+ assert.equal(await page.locator('#pdImg').evaluate(el=>el.classList.contains('zoomed')),true);
+ await page.locator('#pdGallery button').nth(0).click();
+ assert.equal(await page.locator('#pdImg').evaluate(el=>el.classList.contains('zoomed')),false);
  await page.locator('#pdVariant').evaluate(el=>el.scrollIntoView({block:'end'}));await shot('vitrine-a');
  await page.locator('#pdVariant').selectOption(b);assert.match(await page.locator('#pdImg').getAttribute('src'),/aneis-bandeja/);
- assert.equal(await page.locator('#pdAdd').isDisabled(),true);await shot('vitrine-b');
+ assert.equal(await page.locator('#pdAdd').isDisabled(),true);assert.equal(await page.locator('.pd-picker').getAttribute('data-state'),'sold-out');await shot('vitrine-b');
  await page.locator('#pdVariant').selectOption(m);assert.match(await page.locator('#pdImg').getAttribute('src'),/aneis-bandeja/);
  await page.locator('#pdAdd').click();
  await page.locator('[data-open="ring"]').first().click();await page.locator('#pdVariant').selectOption(a);await page.locator('#pdAdd').click();
