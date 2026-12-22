@@ -456,3 +456,12 @@ button.add:disabled{opacity:.45;cursor:not-allowed}
 .bag .freight-total strong{font-size:16px;font-variant-numeric:tabular-nums}
 .bag #checkoutSteps{border:1px solid var(--bag-line)}
 @media(max-width:380px){.bag .checkout-card{padding:11px}.bag .checkout-heading h4{font-size:18px}}
+
+/* Galeria por variação. A foto geral continua sendo a capa antes da escolha. */
+.pd-gallery{position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-wrap:nowrap;gap:6px;overflow:auto;z-index:1;padding:4px;background:rgba(250,246,239,.92);border-radius:7px;width:max-content;max-width:calc(100% - 24px)}
+.pd-gallery[hidden]{display:none}
+.pd-gallery button{box-sizing:border-box;width:46px;height:46px;flex:none;padding:1px;background:#fff;border:2px solid transparent;border-radius:6px;overflow:hidden}
+.pd-gallery button[aria-pressed="true"],.pd-gallery button:focus-visible{border-color:#835918}
+.pd-gallery button img{height:100%;width:100%;object-fit:cover;cursor:pointer;border-radius:3px}
+.pdmedia.with-gallery .pdhint{bottom:68px}
+.pd-variant-note{font-size:13px;color:#66594a;min-height:1.2em;margin-top:-3px}
