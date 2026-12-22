@@ -31,7 +31,7 @@ const config = 'window.ILSB={url:"https://frete-demo.invalid",key:"fake-browser-
 const errors = [], estimates = [], orders = [];
 let enabled = true;
 let responseCase = 'success';
-const context = await browser.newContext({ viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce' });
+const context = await browser.newContext({ viewport:{width:process.env.DESKTOP ? 1440 : 390,height:process.env.DESKTOP ? 1080 : 844},deviceScaleFactor:1,isMobile:!process.env.DESKTOP,hasTouch:!process.env.DESKTOP,reducedMotion:'reduce' });
 await context.addInitScript((name) => localStorage.setItem('il_cart',JSON.stringify({fixture:{id:name,q:1,v:''}})), item.id);
 await context.route('**/*', async route => {
   const req = route.request();
@@ -77,7 +77,7 @@ try {
     await page.locator('#cbairro').fill('Bairro de Teste');await page.locator('#freightCity').fill('Olinda');
   };
   const text = async str => page.waitForFunction(s => document.querySelector('#freightResult')?.textContent.includes(s), str);
-  const shot = async name => { if (screenshots) { await page.locator('#bag').evaluate(el=>{el.scrollTop=el.scrollHeight}); await page.screenshot({ path:path.join(screenshots,name),animations:'disabled' }); } };
+  const shot = async name => { if (screenshots) { await page.locator('#bag').evaluate((el, top)=>{el.scrollTop=top?0:el.scrollHeight},name.includes('top')); await page.screenshot({ path:path.join(screenshots,name),animations:'disabled' }); } };
   const submit = async () => {
     await page.locator('#send').click();
     const link=page.getByRole('link',{name:'Continuar no WhatsApp'}); await link.waitFor();
@@ -106,7 +106,10 @@ try {
   await page.waitForTimeout(900); assert.equal(estimates.length,0,'no disclosure before opt-in');
   await page.locator('#freightOptIn').check(); await text('R$ 7,40');
   assert.deepEqual(estimates[0],{street:'Rua de Demonstração',number:'174',district:'Bairro de Teste',city:'Olinda'});
-  await shot('sacola-frete-estimado.png');
+  assert.match(await page.locator('#freightTotal').textContent(),/R\$ 35,40/);
+  await page.locator('#bl [aria-label="Mais"]').click(); assert.match(await page.locator('#freightTotal').textContent(),/R\$ 63,40/);
+  await page.locator('#bl [aria-label="Menos"]').click();
+  await shot('sacola-frete-estimado.png'); await shot('sacola-top.png');
   await page.locator('#send').click();
   const link = page.getByRole('link',{name:'Continuar no WhatsApp'}); await link.waitFor();
   const message = new URL(await link.getAttribute('href')).searchParams.get('text');
@@ -134,6 +137,7 @@ try {
   assert.match(new URL(await link.getAttribute('href')).searchParams.get('text'),/Rua de Demonstração/);
   responseCase = 'fail'; await page.locator('#cnumero').fill('175'); await text('Frete a confirmar');
   assert.equal(await page.locator('#send').isEnabled(),true);
+  responseCase = 'success'; await page.locator('#freightRetry').click(); await text('R$ 7,40');
 
   await open('/categorias/riviera/'); await delivery(); await enter();
   responseCase = 'success'; await page.locator('#freightOptIn').check(); await text('R$ 7,40');
