@@ -467,6 +467,7 @@ button.add:disabled{opacity:.45;cursor:not-allowed}
 .pd-variant-note{font-size:13px;color:#66594a;min-height:1.2em;margin-top:-3px}
 
 /* Acabamento tátil para o seletor e a galeria, mantendo o menu nativo do aparelho. */
+.pd-managed :is(.pdsel,.pdx,.pda,.pd-gallery button){-webkit-tap-highlight-color:transparent}
 .pdetail.pd-managed{width:min(920px,94vw);border-radius:24px;background:#fffcf7;box-shadow:0 26px 80px #20170e52,0 3px 14px #2c201a33}
 .pd-managed .pdinfo{padding:clamp(25px,3vw,42px);padding-right:clamp(34px,4vw,55px);gap:9px;justify-content:safe center}
 .pd-managed .pdinfo h3{font-size:clamp(25px,2.65vw,36px);line-height:1.11;margin:1px 0 2px;text-wrap:balance}
