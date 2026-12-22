@@ -24,7 +24,7 @@ var toastT;function toast(t,err){var el=$('toast');$('toastT').textContent=t;el.
 function errMsg(e){return (e&&(e.message||e.error_description||e))+' '}
 
 /* ---------- estado ---------- */
-var S={session:null,tab:'pedidos',ofilter:'pendente',q:'',lowOnly:false,cats:[],prods:[],bans:[],sets:{},orders:[],busy:false};
+var S={session:null,tab:'pedidos',ofilter:'pendente',q:'',lowOnly:false,salesDays:30,cats:[],prods:[],bans:[],sets:{},orders:[],busy:false};
 
 async function loadCatalog(){
   var r=await Promise.all([
@@ -67,6 +67,7 @@ async function doLogin(e){
 async function doLogout(){await sb.auth.signOut()}
 
 function render(){
+  if(salesRequest)salesRequest.abort();
   var app=$('app');
   if(!S.session){app.innerHTML=loginHtml();wireLogin();return}
   app.innerHTML=shellHtml();
@@ -90,6 +91,7 @@ function wireLogin(){$('lform').addEventListener('submit',doLogin)}
 /* ---------- estrutura ---------- */
 var TABS=[
  {id:'pedidos',n:'Pedidos',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 13 2 2 4-4"/></svg>'},
+ {id:'vendas',n:'Vendas',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 15l4-5 3 2 5-6"/></svg>'},
  {id:'produtos',n:'Produtos',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'},
  {id:'banners',n:'Banners',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-4.5-4.5a1.5 1.5 0 0 0-2 0L5 21"/></svg>'},
  {id:'categorias',n:'Categorias',svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>'},
@@ -104,7 +106,7 @@ function shellHtml(){
   '<nav class="tabnav" id="tnav">'+TABS.map(function(t){
     var bd='';
     if(t.id==='pedidos'){var n=S.orders.filter(function(o){return o.status==='pendente'}).length;if(n)bd='<span class="nbadge">'+n+'</span>'}
-    return '<button data-tab="'+t.id+'" class="'+(S.tab===t.id?'on':'')+'">'+t.svg+'<span>'+t.n+'</span>'+bd+'</button>';
+    return '<button data-tab="'+t.id+'" class="'+(S.tab===t.id?'on':'')+'"'+(S.tab===t.id?' aria-current="page"':'')+(t.id==='categorias'?' aria-label="Categorias"':'')+'>'+t.svg+(t.id==='categorias'?'<span class="tab-long">Categorias</span><span class="tab-short" aria-hidden="true">Categ.</span>':'<span>'+t.n+'</span>')+bd+'</button>';
   }).join('')+'</nav>';
 }
 function wireShell(){
@@ -123,6 +125,7 @@ async function renderTab(){
   v.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   try{
     if(S.tab==='pedidos'){await loadOrders();v.innerHTML=ordersHtml();wireOrders()}
+    else if(S.tab==='vendas'){v.innerHTML=salesHeader();wireSales();return}
     else{if(!S.cats.length||!S.prods.length)await loadCatalog();
       if(S.tab==='produtos'){v.innerHTML=prodsHtml();wireProds()}
       else if(S.tab==='banners'){v.innerHTML=bansHtml();wireBans()}
@@ -131,6 +134,153 @@ async function renderTab(){
     }
   }catch(e){v.innerHTML='<div class="empty">Não consegui carregar agora.<br><button class="btn ghost sm" style="margin-top:12px" onclick="location.reload()">Tentar de novo</button></div>'}
   if(S.tab!=='pedidos')refreshBadge();
+}
+
+/* ================= VENDAS ================= */
+var SALES_DAY=86400000;
+var SALES_ZONE='America/Recife';
+var salesDayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:SALES_ZONE,year:'numeric',month:'2-digit',day:'2-digit'});
+var salesShort=new Intl.DateTimeFormat('pt-BR',{timeZone:SALES_ZONE,day:'2-digit',month:'2-digit'});
+var salesLong=new Intl.DateTimeFormat('pt-BR',{timeZone:SALES_ZONE,day:'2-digit',month:'2-digit',year:'numeric'});
+var salesMoney=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+var salesNum=new Intl.NumberFormat('pt-BR');
+var salesShare=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+function salesDay(ms){return salesDayFmt.formatToParts(ms).filter(function(p){return p.type!=='literal'}).map(function(p){return p.value}).join('-')}
+function salesWindows(days, now){
+  var end=now, start=Date.parse(salesDay(now)+'T00:00:00-03:00')-(days-1)*SALES_DAY;
+  return {start:start,end:end,priorStart:start-days*SALES_DAY,priorEnd:end-days*SALES_DAY};
+}
+function salesRange(start,end,formatter){
+  return salesDay(start)===salesDay(end)?formatter.format(start):formatter.format(start)+' a '+formatter.format(end);
+}
+function saleCents(value){
+  if(typeof value!=='number'&&typeof value!=='string')return null;
+  if(!/^\d{1,8}(\.\d{1,2})?$/.test(String(value)))return null;
+  return Math.round(Number(value)*100);
+}
+function salesStats(rows,start,end,days){
+  var bins=[], step=days===7?1:7, dayCount=Math.round((Date.parse(salesDay(end)+'T00:00:00-03:00')-start)/SALES_DAY)+1;
+  for(var i=0;i<dayCount;i+=step){
+    var a=start+i*SALES_DAY,b=start+(Math.min(dayCount,i+step)-1)*SALES_DAY;
+    bins.push({start:a,last:b,count:0,cents:0,partial:0,priced:0});
+  }
+  var stats={count:0,units:0,cents:0,priced:0,complete:0,completeCents:0,qtyGaps:0,rankGaps:0,bins:bins};
+  var products=new Map();
+  rows.forEach(function(o){
+    var t=Date.parse(o.confirmed_at);
+    if(o.status!=='confirmada'||!Number.isFinite(t)||t<start||t>=end)return;
+    var bin=bins[Math.floor((t-start)/(SALES_DAY*step))];
+    stats.count++;bin.count++;
+    var items=Array.isArray(o.items)?o.items:[], complete=items.length>0, cents=0, priced=0;
+    var qtyGap=!items.length, rankGap=false;
+    items.forEach(function(item){
+      var qty=item&&(typeof item.qty==='number'||typeof item.qty==='string')&&/^[1-9]\d{0,2}$/.test(String(item.qty))?Number(item.qty):0;
+      if(!qty){qtyGap=true;complete=false;return}
+      stats.units+=qty;
+      var unit=saleCents(item.price);
+      if(unit===null)complete=false;
+      else{cents+=qty*unit;priced++}
+      var name=typeof item.name==='string'?item.name.trim():'';
+      var id=typeof item.product_id==='string'?item.product_id.trim():'';
+      if(!id&&!name){rankGap=true;return}
+      var key=id?'id:'+id:'nome:'+name.toLocaleLowerCase('pt-BR');
+      if(!products.has(key))products.set(key,{name:name,qty:0,latest:name?t:0});
+      var product=products.get(key);
+      product.qty+=qty;
+      if(name&&t>product.latest){product.name=name;product.latest=t}
+    });
+    if(qtyGap)stats.qtyGaps++;
+    if(rankGap)stats.rankGaps++;
+    stats.cents+=cents;stats.priced+=priced;
+    bin.cents+=cents;bin.priced+=priced;
+    if(complete){stats.complete++;stats.completeCents+=cents}else bin.partial++;
+  });
+  stats.rank=Array.from(products.values()).sort(function(a,b){return b.qty-a.qty||a.name.localeCompare(b.name,'pt-BR')});
+  return stats;
+}
+async function loadSales(window, signal){
+  // O RLS da tabela restringe a leitura aos administradores. Não consulta dados de clientes.
+  var access=await sb.rpc('is_admin').abortSignal(signal);
+  if(access.error)throw access.error;
+  if(access.data!==true)return null;
+  var result=[], cursor=null;
+  for(;;){
+    var q=sb.from('orders').select('id,status,confirmed_at,items').eq('status','confirmada')
+      .gte('confirmed_at',new Date(window.priorStart).toISOString()).lt('confirmed_at',new Date(window.end).toISOString())
+      .order('id',{ascending:true}).limit(400);
+    if(cursor!==null)q=q.gt('id',cursor);
+    var page=await q.abortSignal(signal);
+    if(page.error)throw page.error;
+    if(!page.data.length)return result;
+    result=result.concat(page.data);
+    cursor=page.data[page.data.length-1].id;
+  }
+}
+function salesHeader(){
+  return '<div class="sechead sales-head"><div><p class="sales-eyebrow">ANÁLISE DA LOJA</p><h2>Vendas</h2></div><button class="btn ghost sm" id="sales-refresh" type="button">Atualizar</button></div>'+
+    '<div class="chips sales-filters" role="group" aria-label="Período de vendas">'+[7,30,90].map(function(d){return '<button type="button" class="chip'+(S.salesDays===d?' on':'')+'" data-sales-days="'+d+'" aria-pressed="'+(S.salesDays===d)+'">'+d+' dias</button>'}).join('')+'</div><div id="sales-report" aria-busy="false"></div>';
+}
+var salesRequest=null;
+function wireSales(){
+  $('sales-refresh').onclick=refreshSales;
+  document.querySelectorAll('[data-sales-days]').forEach(function(b){b.onclick=function(){
+    var days=Number(b.dataset.salesDays);
+    if(days===S.salesDays)return;
+    S.salesDays=days;
+    document.querySelectorAll('[data-sales-days]').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
+    refreshSales();
+  }});
+  refreshSales();
+}
+async function refreshSales(){
+  if(salesRequest)salesRequest.abort();
+  var request=new AbortController();salesRequest=request;
+  var report=$('sales-report'), days=S.salesDays, window=salesWindows(days,Date.now());
+  report.setAttribute('aria-busy','true');
+  report.innerHTML='<div class="empty" role="status">Carregando vendas…</div>';
+  try{
+    var rows=await loadSales(window,request.signal);
+    if(!report.isConnected||request.signal.aborted)return;
+    report.innerHTML=rows===null?'<div class="empty" role="alert">O relatório só está disponível para administradores da loja.</div>':salesHtml(rows,window,days);
+  }catch(e){
+    if(!report.isConnected||request.signal.aborted)return;
+    report.innerHTML='<div class="empty" role="alert">Não consegui carregar as vendas. Use Atualizar para tentar outra vez.</div>';
+  }finally{
+    if(salesRequest===request)salesRequest=null;
+    if(!request.signal.aborted)report.setAttribute('aria-busy','false');
+  }
+}
+function salesCurrency(cents){return salesMoney.format(cents/100)}
+function salesChange(value,previous){
+  if(!previous)return value?'Sem base para comparar':'Sem movimento nos dois períodos';
+  if(value===previous)return 'Igual ao período anterior';
+  var pct=(value-previous)/previous;
+  return new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'}).format(pct)+' vs. período anterior';
+}
+function salesHtml(rows,w,d){
+  var now=salesStats(rows,w.start,w.end,d), before=salesStats(rows,w.priorStart,w.priorEnd,d);
+  var partial=now.count-now.complete, priorPartial=before.count-before.complete;
+  var ticket=now.complete?salesCurrency(now.completeCents/now.complete):'Não disponível';
+  var max=now.bins.reduce(function(m,b){return Math.max(m,b.count)},0);
+  var peak=max&&now.bins.filter(function(b){return b.count===max});
+  function kpi(label,value,note){return '<div class="sales-kpi"><dt>'+label+'</dt><dd>'+value+'</dd><small>'+note+'</small></div>'}
+  function rankRows(list, offset){return list.map(function(p,i){return '<li><span class="sales-pos">'+(offset+i+1)+'</span><span><b>'+esc(p.name||'Peça sem nome')+'</b><small>'+salesShare.format(p.qty/now.units)+' das unidades registradas</small></span><strong>'+salesNum.format(p.qty)+' un.</strong></li>'}).join('')}
+  return '<p class="sales-dates"><strong>'+salesRange(w.start,w.end,salesLong)+'</strong><span>Pedidos do site · inclui hoje · horário de Recife</span></p>'+
+    '<dl class="sales-summary">'+
+    kpi('Valor em peças',partial&&!now.priced?'Não disponível':salesCurrency(now.cents),partial?'Valor incompleto':'Preços do pedido, sem frete')+
+    kpi('Vendas fechadas',salesNum.format(now.count),salesChange(now.count,before.count))+
+    kpi('Ticket médio',ticket,now.complete?'Por venda com todos os preços registrados':'Sem venda com preço completo')+
+    kpi('Peças vendidas',salesNum.format(now.units),now.qtyGaps?'Quantidade incompleta':now.units===1?'1 unidade registrada':'Unidades registradas')+'</dl>'+
+    (partial||now.qtyGaps||now.rankGaps?'<p class="sales-note" role="note"><b>Alguns dados estão incompletos.</b> '+(partial?salesNum.format(partial)+(partial===1?' venda sem todos os preços registrados. ':' vendas sem todos os preços registrados. '):'')+(now.qtyGaps?'O total de peças considera apenas quantidades válidas. ':'')+(now.rankGaps?'Peças sem identificação não entram no ranking.':'')+'</p>':'')+
+    '<section class="sales-compare" aria-label="Comparação com o período anterior"><div><b>Comparação com o período anterior</b><small>'+salesRange(w.priorStart,w.priorEnd,salesLong)+' · mesmo número de dias, até o mesmo horário</small></div><div><strong>'+salesNum.format(before.count)+'</strong><small>Vendas fechadas antes</small></div><div><strong>'+(priorPartial&&!before.priced?'Não disponível':salesCurrency(before.cents))+'</strong><small>'+(partial||priorPartial?(priorPartial?'Valor anterior incompleto':'Valor anterior em peças'):'Valor anterior em peças · '+salesChange(now.cents,before.cents))+'</small></div></section>'+
+    (now.count?'<div class="sales-columns"><section class="sales-panel" aria-labelledby="sales-trend"><h3 id="sales-trend">Ritmo das vendas</h3><p>Vendas fechadas '+(d===7?'por dia':'em blocos de até 7 dias')+'.</p>'+
+      '<ul class="sales-bars" aria-label="Quantidade de vendas por faixa de datas">'+now.bins.map(function(b,i){var date=salesRange(b.start,b.last,salesShort);return '<li title="'+date+': '+b.count+'" style="--bar:'+b.count/max*100+'%"><span>'+b.count+'</span><div><i aria-hidden="true"></i></div><small aria-label="'+date+'">'+(now.bins.length<=7||i===0||i===Math.floor(now.bins.length/2)||i===now.bins.length-1?salesShort.format(b.start):'')+'</small></li>'}).join('')+'</ul>'+
+      '<p class="sales-peak">'+(peak.length===1?'Maior movimento: <b>'+salesRange(peak[0].start,peak[0].last,salesShort)+'</b>, com '+max+(max===1?' venda.':' vendas.'):'Maior volume: <b>'+max+(max===1?' venda':' vendas')+'</b> em '+peak.length+' '+(d===7?'dias.':'faixas.') )+'</p>'+
+      '<details class="sales-details"><summary>Ver valores por '+(d===7?'dia':'faixa')+'</summary><table><thead><tr><th scope="col">Data</th><th scope="col">Vendas</th><th scope="col">Em peças</th></tr></thead><tbody>'+now.bins.map(function(b){return '<tr><th scope="row">'+salesRange(b.start,b.last,salesShort)+'</th><td>'+b.count+'</td><td>'+(b.partial&&!b.priced?'—':salesCurrency(b.cents))+(b.partial?'<small>Incompleto</small>':'')+'</td></tr>'}).join('')+'</tbody></table></details></section>'+
+      '<section class="sales-panel" aria-labelledby="sales-rank"><h3 id="sales-rank">Peças mais vendidas</h3><p>Ranking pela quantidade, somando as variações de cada peça.</p>'+
+      (now.rank.length?'<ol class="sales-ranking">'+rankRows(now.rank.slice(0,5),0)+'</ol>':'<p class="sales-peak">Nenhuma peça identificada neste período.</p>')+
+      (now.rank.length>5?'<details class="sales-details"><summary>'+(now.rank.length===6?'Ver mais 1 peça':'Ver mais '+salesNum.format(now.rank.length-5)+' peças')+'</summary><ol class="sales-ranking">'+rankRows(now.rank.slice(5),5)+'</ol></details>':'')+'</section></div>':'<div class="empty sales-empty"><b>Nenhuma venda fechada neste período.</b><p>Experimente um período maior. Os pedidos em espera só entram depois que a venda é fechada no painel.</p></div>')+
+    '<details class="sales-details sales-method"><summary>O que entra neste relatório?</summary><p>Somente pedidos do site fechados no painel, pela data de confirmação. O valor usa o preço registrado da peça no pedido (já com promoção, quando havia), sem frete. Não é saldo, lucro nem valor recebido: o painel não registra descontos negociados no WhatsApp nem vendas por fora do site. Pendentes, canceladas e vendas sem data de confirmação não entram.</p></details>';
 }
 
 /* ================= PEDIDOS ================= */
