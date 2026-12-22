@@ -60,7 +60,7 @@ var items={};try{items=JSON.parse(localStorage.getItem('il_cart')||'{}')||{}}cat
   });
   if(ch){items=fixed;try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}}
 })();
-function save(){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}render()}
+function save(){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}invalidateCheckout();render()}
 /* Sem WhatsApp confirmado ou catálogo disponível, não registre pedidos. */
 var GATED=!WA||(IL.PREVIEW&&!IL.ADMIN);
 document.body.classList.toggle('il-gated',GATED);
@@ -78,13 +78,13 @@ function purgeUnavailable(){
     if(!it||it.sold_out||it.stock===0){delete items[k];removed=true;return}
     if(it.stock!=null&&e.q>it.stock){e.q=it.stock;removed=true}
   });
-  if(removed){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}render();toast('Atualizamos sua sacola: uma peça ficou indisponível')}
+  if(removed){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}invalidateCheckout();render();toast('Atualizamos sua sacola: uma peça ficou indisponível')}
   return !removed
 }
 var foot=document.querySelector('footer');
 if('IntersectionObserver' in window&&foot){new IntersectionObserver(function(es){es.forEach(function(e){var f=$('fab');if(f)f.classList.toggle('hide',e.isIntersecting)})},{rootMargin:'0px 0px -10% 0px'}).observe(foot)}
 var toastT;function toast(t){var el=$('toast');if(!el)return;$('toastT').textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2200)}
-var cartSummary;
+var cartSummary, cartSubtotalCents=null;
 if($('bl')){
   cartSummary=document.createElement('div');cartSummary.className='cart-summary';
   cartSummary.setAttribute('role','status');$('bl').after(cartSummary);
@@ -106,9 +106,11 @@ function render(){
     return '<div class="ci"><div class="im">'+(i.img?'<img data-mi="'+i.img+'" alt="">':'')+'</div><div style="flex:1"><div class="cn">'+esc(i.n)+'</div>'+(e.v?'<div class="cv">'+esc(e.v)+'</div>':'')+'<div class="cp">'+unit+'</div><div class="q"><button data-q="-1" data-id="'+k+'" aria-label="Menos">−</button><span>'+e.q+'</span><button data-q="1" data-id="'+k+'" aria-label="Mais">+</button></div></div></div>';
   }).join(''):'<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><div>Sua sacola está vazia</div>Toque em “Quero esta” nas peças para adicionar à sacola</div>';
   if(cartSummary){
+    cartSubtotalCents=ids.length&&allPriced?subtotalCents:null;
     cartSummary.hidden=!ids.length;
     cartSummary.innerHTML=ids.length?'<span>Subtotal das peças</span><strong>'+(allPriced?'R$ '+brl(subtotalCents/100):'A confirmar')+'</strong>':'';
   }
+  if(freight)freight.refreshTotal();
   paintImgs($('bl'));
 }
 
@@ -231,7 +233,35 @@ var freight = null;
 (function(){
   var mode=$('cret');if(!mode)return;
   var c={};try{c=JSON.parse(localStorage.getItem('il_customer')||'{}')||{}}catch(e){}
+  if(!$('freightCity')){
+    var cityInput=document.createElement('input');cityInput.id='freightCity';cityInput.autocomplete='address-level2';$('cbairro').after(cityInput);
+  }
   var deliveryFields=['crua','cnumero','cbairro','freightCity'];
+  function section(n,title,description,anchor){
+    var block=document.createElement('section');block.className='checkout-card';
+    block.innerHTML='<div class="checkout-heading"><span aria-hidden="true">'+n+'</span><div><h4>'+title+'</h4><p>'+description+'</p></div></div>';
+    anchor.before(block);return block;
+  }
+  function labelField(id,text,block){
+    var el=$(id),wrap=document.createElement('div'),label=document.createElement('label');
+    wrap.className='checkout-field';label.htmlFor=id;label.textContent=text;el.removeAttribute('aria-label');
+    wrap.append(label,el);block.append(wrap);
+  }
+  var contact=section('1','Seus dados','* Campos obrigatórios',$('cname'));
+  labelField('cname','Nome *',contact);$('cname').placeholder='Como podemos te chamar?';
+  var receipt=section('2','Como você quer receber?','Escolha retirada ou entrega.',mode);
+  labelField('cret','Forma de recebimento *',receipt);
+  var addressBlock=document.createElement('div');addressBlock.className='checkout-address';receipt.append(addressBlock);
+  var fieldNames={'crua':'Rua ou avenida','cnumero':'Número','cbairro':'Bairro','freightCity':'Cidade (PE)'};
+  deliveryFields.forEach(function(id){var el=$(id);el.maxLength=120;el.removeAttribute('hidden');labelField(id,fieldNames[id]+' *',addressBlock)});
+  $('crua').placeholder='Ex.: Rua do Bom Jesus';$('cnumero').placeholder='Ex.: 197';
+  $('cbairro').placeholder='Ex.: Bairro do Recife';$('freightCity').placeholder='Ex.: Recife';
+  var pickup=document.createElement('p');pickup.className='checkout-helper';
+  pickup.textContent='Combine a retirada com a loja pelo WhatsApp após registrar o pedido.';receipt.append(pickup);
+  var next=section('3','Revise e envie','A loja confirma a disponibilidade e os valores pelo WhatsApp.',$('cobs'));
+  labelField('cobs','Observações (opcional)',next);$('cobs').placeholder='Ex.: complemento ou referência para entrega';
+  if(GATED){contact.hidden=true;receipt.hidden=true;next.hidden=true}
+
   if($('cname')&&c.n)$('cname').value=c.n;
   if(c.r)mode.value=c.r;
   if($('crua')&&c.s)$('crua').value=c.s;
@@ -243,13 +273,14 @@ var freight = null;
   }
   function syncEntrega(){
     var entrega=mode.value==='Entrega';
-    deliveryFields.forEach(function(id){var el=$(id);if(el){el.hidden=!entrega;el.required=entrega;el.setCustomValidity('')}});
+    addressBlock.hidden=!entrega;pickup.hidden=mode.value!=='Retirada na loja';
+    deliveryFields.forEach(function(id){var el=$(id);el.required=entrega;el.disabled=!entrega;el.setCustomValidity('')});
     if(freight)freight.sync(entrega);
     if($('freightManual'))$('freightManual').hidden=!entrega;
   }
   if(!GATED&&!freight){
     var manual=document.createElement('p');manual.id='freightManual';manual.className='bnote';
-    manual.textContent='Frete a confirmar pelo WhatsApp.';$('freightCity').after(manual);
+    manual.textContent='Frete a confirmar pelo WhatsApp.';receipt.append(manual);
   }
   syncEntrega();mode.addEventListener('change',syncEntrega);
 })();
@@ -258,29 +289,36 @@ function setupFreight(){
   var fields=[$('crua'),$('cnumero'),$('cbairro')], mode=$('cret');
   var wrap=document.createElement('section');wrap.className='freight';wrap.setAttribute('aria-label','Estimativa de frete');wrap.hidden=true;
   wrap.innerHTML='<div class="freight-card"><div class="freight-title">Valor do frete aproximado</div>'+
-    '<label class="freight-option"><input type="checkbox" id="freightOptIn"><span>Calcular automaticamente pelo endereço</span></label>'+
-    '<p class="freight-help">Se você ativar a estimativa, enviamos rua, número, bairro e cidade à Geoapify, que processa a consulta na União Europeia. Você pode pedir sem estimar o frete.</p>'+
-    '<p class="freight-result" id="freightResult" role="status" aria-atomic="true">Frete a confirmar pelo WhatsApp.</p>'+
+    '<label class="freight-option"><input type="checkbox" id="freightOptIn"><span>Calcular meu frete</span></label>'+
+    '<p class="freight-help">Se você ativar a estimativa, enviamos rua, número, bairro e cidade à Geoapify, que processa a consulta na União Europeia. O cálculo é opcional.</p>'+
+    '<p class="freight-result" id="freightResult" role="status" aria-atomic="true">Ative para ver uma estimativa. Frete a confirmar pelo WhatsApp.</p>'+
+    '<button type="button" id="freightRetry" class="freight-retry" hidden>Tentar novamente</button>'+
+    '<div class="freight-total" id="freightTotal" hidden><span>Total estimado com frete</span><strong></strong></div>'+
     '<p class="freight-credits"><a href="https://www.geoapify.com/">Powered by Geoapify</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p></div>';
-  $('freightCity').after(wrap);
+  $('freightCity').closest('.checkout-address').after(wrap);
   var city=$('freightCity'), optIn=$('freightOptIn'), result=$('freightResult');
   var timer, controller, generation=0, lastKey='', currentQuote=null;
+  var retry=$('freightRetry'),total=$('freightTotal');
+  function refreshTotal(){
+    var has=!!currentQuote&&cartSubtotalCents!=null;total.hidden=!has;
+    if(has)total.querySelector('strong').textContent='R$ '+brl((cartSubtotalCents+currentQuote.estimate_cents)/100);
+  }
   var km=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2});
   var fallback='Frete a confirmar pelo WhatsApp.';
   var endpoint=new URL('/functions/v1/freight-estimate',window.ILSB.url).href;
   function address(){return {street:fields[0].value.trim(),number:fields[1].value.trim(),district:fields[2].value.trim(),city:city.value.trim()}}
   function description(quote){return 'R$ '+brl(quote.estimate_cents/100)+' · '+km.format(quote.distance_m/1000)+' km'}
-  function update(){
+  function update(force){
     var dest=address();
     var active=mode.value==='Entrega'&&optIn.checked;
     var key=active?JSON.stringify(dest):'';
-    if(key===lastKey)return;
-    lastKey=key;generation++;currentQuote=null;
+    if(key===lastKey&&force!==true)return;
+    lastKey=key;generation++;currentQuote=null;retry.hidden=true;refreshTotal();
     var job=generation;
     clearTimeout(timer);if(controller)controller.abort();controller=null;
-    if(!active){result.textContent=fallback;return}
+    if(!active){result.textContent='Ative para ver uma estimativa. '+fallback;return}
     if(!Object.values(dest).every(function(value){return value.length>0&&value.length<=120})||!/^\d{1,6}\s?[a-z]?$/i.test(dest.number)){
-      result.textContent='Preencha rua, número, bairro e cidade para estimar.';return;
+      result.textContent=Object.values(dest).every(Boolean)?'O cálculo precisa de um número como 197 ou 197 A. Se o endereço não tiver número, confirme o frete pelo WhatsApp.':'Preencha rua, número, bairro e cidade para calcular.';return;
     }
     result.textContent='Calculando pela rota…';
     timer=setTimeout(async function(){
@@ -291,24 +329,30 @@ function setupFreight(){
         if(!response.ok)throw Error();
         var quote=await response.json();
         if(job!==generation)return;
+        if(quote.status==='no_match'){result.textContent='Não encontramos o endereço exato. Confira rua, número, bairro e cidade. '+fallback;return}
         if(quote.status!=='estimated'||!Number.isSafeInteger(quote.distance_m)||quote.distance_m<1||quote.distance_m>150000||!Number.isSafeInteger(quote.estimate_cents)||quote.estimate_cents<0||quote.estimate_cents>15000)throw Error();
-        currentQuote=quote;
+        currentQuote=quote;refreshTotal();
         var amount=document.createElement('strong');amount.textContent=description(quote);
         result.replaceChildren(amount,document.createElement('br'),document.createTextNode('Valor final confirmado pelo WhatsApp.'));
-      }catch(e){if(job===generation)result.textContent='Não foi possível estimar. '+fallback}
+      }catch(e){if(job===generation){result.textContent='Não conseguimos calcular agora. '+fallback;retry.hidden=false}}
       finally{clearTimeout(deadline);if(controller===request)controller=null}
     },750);
   }
   fields.concat(city).forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update)});
-  optIn.addEventListener('change',update);
+  optIn.addEventListener('change',update);retry.addEventListener('click',function(){update(true)});
   wrap.querySelectorAll('a').forEach(function(link){link.target='_blank';link.rel='noopener noreferrer'});
   return {
+    refreshTotal:refreshTotal,
     sync:function(delivery){wrap.hidden=!delivery;$('bag').classList.toggle('bag-freight',delivery);if(!delivery)optIn.checked=false;update()},
     line:function(){return currentQuote&&mode.value==='Entrega'&&optIn.checked&&lastKey===JSON.stringify(address())?'Valor do frete aproximado: '+description(currentQuote)+' (valor final a confirmar)':'Frete a confirmar pelo WhatsApp.'}
   };
 }
 
-var checkoutButton=$('send'), checkoutStatus, checkoutLink;
+var checkoutButton=$('send'), checkoutStatus, checkoutLink, checkoutRevision=0;
+function invalidateCheckout(){
+  checkoutRevision++;
+  if(checkoutLink&&!checkoutLink.hidden){checkoutLink.hidden=true;checkoutLink.style.display='none';checkoutStatus.textContent='A sacola mudou. Revise e registre novamente.'}
+}
 if(checkoutButton){
   checkoutStatus=document.createElement('p');
   checkoutStatus.className='bnote';
@@ -321,8 +365,8 @@ if(checkoutButton){
   checkoutLink.hidden=true;
   checkoutLink.style.display='none';
   checkoutButton.after(checkoutStatus,checkoutLink);
-  ['cname','cret','crua','cnumero','cbairro','freightCity'].forEach(function(id){
-    var field=$(id),clear=function(){field.setCustomValidity('')};
+  ['cname','cret','crua','cnumero','cbairro','freightCity','cobs'].forEach(function(id){
+    var field=$(id),clear=function(){field.setCustomValidity('');invalidateCheckout()};
     field.addEventListener('input',clear);field.addEventListener('change',clear);
   });
   if(!GATED){
@@ -376,7 +420,7 @@ if(checkoutButton)checkoutButton.onclick=async function(){
   checkoutLink.hidden=true;
   checkoutLink.style.display='none';
   checkoutStatus.textContent='Registrando pedido…';
-  var order;
+  var order, revision=checkoutRevision;
   try{
     if(!window.ILDB)throw Error();
     var request=await checkoutRequestId(customer,cart);
@@ -391,6 +435,7 @@ if(checkoutButton)checkoutButton.onclick=async function(){
     checkoutStatus.textContent=error.code==='P0001'?error.message:'Não foi possível confirmar o registro. Tente novamente com a mesma sacola.';
     return;
   }finally{checkoutButton.disabled=false}
+  if(revision!==checkoutRevision){checkoutStatus.textContent='A sacola mudou. Revise e registre novamente.';return}
   var code=order.code;
   var L=['✨ *Pedido '+code+' — Império Lucena*',''];
   L.push('Olá! Montei minha sacola no site da loja e quero fechar este pedido:');
