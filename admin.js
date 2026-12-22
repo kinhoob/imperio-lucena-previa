@@ -24,7 +24,7 @@ var toastT;function toast(t,err){var el=$('toast');$('toastT').textContent=t;el.
 function errMsg(e){return (e&&(e.message||e.error_description||e))+' '}
 
 /* ---------- estado ---------- */
-var S={session:null,tab:'pedidos',ofilter:'pendente',q:'',lowOnly:false,salesDays:30,cats:[],prods:[],bans:[],sets:{},orders:[],busy:false};
+var S={session:null,tab:'pedidos',ofilter:'pendente',q:'',lowOnly:false,salesDays:30,salesMode:'sales',cats:[],prods:[],bans:[],sets:{},orders:[],busy:false};
 
 async function loadCatalog(){
   var r=await Promise.all([
@@ -69,7 +69,7 @@ async function doLogout(){await sb.auth.signOut()}
 function render(){
   if(salesRequest)salesRequest.abort();
   var app=$('app');
-  if(!S.session){app.innerHTML=loginHtml();wireLogin();return}
+  if(!S.session){closeModal();app.innerHTML=loginHtml();wireLogin();return}
   app.innerHTML=shellHtml();
   wireShell();
   renderTab();
@@ -217,11 +217,21 @@ async function loadSales(window, signal){
   }
 }
 function salesHeader(){
+  var stock=S.salesMode==='inventory';
   return '<div class="sechead sales-head"><div><p class="sales-eyebrow">ANÁLISE DA LOJA</p><h2>Vendas</h2></div><button class="btn ghost sm" id="sales-refresh" type="button">Atualizar</button></div>'+
-    '<div class="chips sales-filters" role="group" aria-label="Período de vendas">'+[7,30,90].map(function(d){return '<button type="button" class="chip'+(S.salesDays===d?' on':'')+'" data-sales-days="'+d+'" aria-pressed="'+(S.salesDays===d)+'">'+d+' dias</button>'}).join('')+'</div><div id="sales-report" aria-busy="false"></div>';
+    '<div class="sales-switch" role="group" aria-label="Tipo de análise"><button type="button" data-sales-mode="sales" aria-pressed="'+(!stock)+'">Vendas realizadas</button><button type="button" data-sales-mode="inventory" aria-pressed="'+stock+'">Valor do estoque</button></div>'+
+    (stock?'<div id="inventory-report" aria-busy="false"></div>':
+    '<div class="chips sales-filters" role="group" aria-label="Período de vendas">'+[7,30,90].map(function(d){return '<button type="button" class="chip'+(S.salesDays===d?' on':'')+'" data-sales-days="'+d+'" aria-pressed="'+(S.salesDays===d)+'">'+d+' dias</button>'}).join('')+'</div><div id="sales-report" aria-busy="false"></div>');
 }
 var salesRequest=null;
 function wireSales(){
+  document.querySelectorAll('[data-sales-mode]').forEach(function(b){b.onclick=function(){
+    if(b.dataset.salesMode===S.salesMode)return;
+    S.salesMode=b.dataset.salesMode;
+    $('view').innerHTML=salesHeader();wireSales();
+    document.querySelector('[data-sales-mode="'+S.salesMode+'"]').focus();
+  }});
+  if(S.salesMode==='inventory'){$('sales-refresh').onclick=refreshInventory;refreshInventory();return}
   $('sales-refresh').onclick=refreshSales;
   document.querySelectorAll('[data-sales-days]').forEach(function(b){b.onclick=function(){
     var days=Number(b.dataset.salesDays);
@@ -281,6 +291,74 @@ function salesHtml(rows,w,d){
       (now.rank.length?'<ol class="sales-ranking">'+rankRows(now.rank.slice(0,5),0)+'</ol>':'<p class="sales-peak">Nenhuma peça identificada neste período.</p>')+
       (now.rank.length>5?'<details class="sales-details"><summary>'+(now.rank.length===6?'Ver mais 1 peça':'Ver mais '+salesNum.format(now.rank.length-5)+' peças')+'</summary><ol class="sales-ranking">'+rankRows(now.rank.slice(5),5)+'</ol></details>':'')+'</section></div>':'<div class="empty sales-empty"><b>Nenhuma venda fechada neste período.</b><p>Experimente um período maior. Os pedidos em espera só entram depois que a venda é fechada no painel.</p></div>')+
     '<details class="sales-details sales-method"><summary>O que entra neste relatório?</summary><p>Somente pedidos do site fechados no painel, pela data de confirmação. O valor usa o preço registrado da peça no pedido (já com promoção, quando havia), sem frete. Não é saldo, lucro nem valor recebido: o painel não registra descontos negociados no WhatsApp nem vendas por fora do site. Pendentes, canceladas e vendas sem data de confirmação não entram.</p></details>';
+}
+
+/* ================= VALOR DO ESTOQUE ================= */
+function inventoryCents(raw){
+  if(typeof raw!=='string'||!/^\d{1,10}(\.\d{1,2})?$/.test(raw))return null;
+  var parts=raw.split('.');return BigInt(parts[0])*100n+BigInt((parts[1]||'').padEnd(2,'0'));
+}
+function inventoryMoney(cents){
+  var negative=cents<0n;if(negative)cents=-cents;
+  return (negative?'−':'')+salesMoney.formatToParts(cents/100n).map(function(p){return p.type==='fraction'?String(cents%100n).padStart(2,'0'):p.value}).join('');
+}
+function inventoryStats(rows){
+  var r={qty:0n,products:0,cost:0n,value:0n,difference:0n,withCost:0,withValue:0,matched:0,notListed:0,issues:[]};
+  rows.forEach(function(row){
+    var cost=inventoryCents(row.unit_cost),price=inventoryCents(row.price),missing=[];
+    if(!Number.isSafeInteger(row.stock)||row.stock<0){missing.push('quantidade');if(cost===null)missing.push('custo');if(price===null)missing.push('preço');r.issues.push({name:row.name,missing:missing});return}
+    if(!row.stock)return;
+    var qty=BigInt(row.stock);
+    r.qty+=qty;r.products++;
+    if(!row.listed)r.notListed++;
+    if(cost===null)missing.push('custo');else{r.cost+=qty*cost;r.withCost++}
+    if(price===null)missing.push('preço');else{r.value+=qty*price;r.withValue++}
+    if(cost!==null&&price!==null){r.difference+=qty*(price-cost);r.matched++}
+    if(missing.length)r.issues.push({name:row.name,missing:missing});
+  });
+  return r;
+}
+function inventoryHtml(rows){
+  var r=inventoryStats(rows), unknown=r.issues.length? r.issues.filter(function(i){return i.missing[0]==='quantidade'}).length:0;
+  var missingCost=r.products-r.withCost, missingPrice=r.products-r.withValue;
+  var pending=r.issues.length;
+  function kpi(label,value,note){return '<div class="sales-kpi"><dt>'+label+'</dt><dd>'+value+'</dd><small>'+note+'</small></div>'}
+  function amount(value, count, missing){return count||!missing?inventoryMoney(value):'Não calculado'}
+  function coverage(count,missing,label){return missing?(count?'Parcial. ':'')+label:'Dados completos para este cálculo'}
+  var out='<section aria-label="Valor do estoque"><div class="inventory-intro"><h3>Estoque atual</h3><p>Quanto você investiu nas peças que ainda tem e quanto pode vender pelo preço cadastrado. Esta análise não muda com os filtros de datas.</p></div>';
+  if(!r.products&&!pending)return out+'<div class="empty sales-empty"><strong>Nenhuma peça em estoque</strong><p>Quando houver produtos com saldo positivo, os valores aparecem aqui.</p></div></section>';
+  out+='<dl class="sales-summary inventory-summary">'+
+    kpi('Custo do estoque', amount(r.cost,r.withCost,missingCost+unknown),coverage(r.withCost,missingCost+unknown,'Usa só peças com quantidade e custo.'))+
+    kpi('Venda potencial', amount(r.value,r.withValue,missingPrice+unknown),coverage(r.withValue,missingPrice+unknown,'Usa só peças com quantidade e preço.'))+
+    kpi('Diferença potencial', amount(r.difference,r.matched,r.products-r.matched+unknown),pending?(r.matched?'Parcial. ':'')+'Usa só peças com os três dados.':'Venda potencial menos custo')+
+    kpi('Unidades em estoque', unknown&&!r.products?'Não calculado':salesNum.format(r.qty), (unknown?'Saldo parcial · ':'')+salesNum.format(r.products)+(r.products===1?' produto com saldo':' produtos com saldo'))+'</dl>';
+  if(pending)out+='<div class="sales-note"><b>'+salesNum.format(pending)+(pending===1?' produto com dados faltando':' produtos com dados faltando')+'</b><br>Complete os cadastros em Produtos. Campos em branco não entram como zero.'+
+    '<details class="sales-details"><summary>Ver o que falta</summary><ul class="inventory-issues">'+r.issues.map(function(i){return '<li><b>'+esc(i.name||'Produto sem nome')+'</b><span>'+i.missing.join(' e ')+'</span></li>'}).join('')+'</ul></details></div>';
+  out+='<div class="sales-panel inventory-method"><h3>Como ler os valores</h3><p>Para cada produto, multiplicamos a quantidade pelo custo unitário e, separadamente, pelo preço de venda. Usamos o preço promocional, se houver, ou o de varejo. Atacado, frete, taxas e outras despesas ficam de fora. A diferença não é lucro líquido nem valor recebido.</p>'+
+    '<p>Peças ocultas ou marcadas como esgotadas com saldo registrado entram na simulação.'+(r.notListed?' No momento, '+salesNum.format(r.notListed)+(r.notListed===1?' produto com saldo não está':' produtos com saldo não estão')+' à venda na vitrine.':'')+'</p></div></section>';
+  return out;
+}
+async function loadInventory(signal){
+  var response=await sb.rpc('inventory_valuation_rows').abortSignal(signal);
+  if(response.error)throw response.error;
+  if(!Array.isArray(response.data))throw new Error('Resposta de estoque inválida');
+  return response.data;
+}
+async function refreshInventory(){
+  if(salesRequest)salesRequest.abort();
+  var request=new AbortController();salesRequest=request;
+  var report=$('inventory-report');
+  report.setAttribute('aria-busy','true');
+  report.innerHTML='<div class="empty" role="status">Carregando estoque…</div>';
+  try{
+    var rows=await loadInventory(request.signal);
+    if(report.isConnected&&!request.signal.aborted)report.innerHTML=inventoryHtml(rows);
+  }catch(e){
+    if(report.isConnected&&!request.signal.aborted)report.innerHTML='<div class="empty" role="alert">'+(e.code==='42501'?'A análise de estoque só está disponível para administradores da loja.':'Não consegui carregar o estoque. Use Atualizar para tentar outra vez.')+'</div>';
+  }finally{
+    if(salesRequest===request)salesRequest=null;
+    if(!request.signal.aborted)report.setAttribute('aria-busy','false');
+  }
 }
 
 /* ================= PEDIDOS ================= */
@@ -446,6 +524,7 @@ function prodEditor(id){
   '<div class="frow"><div class="field"><label for="pp">Preço de varejo (R$)</label><input id="pp" inputmode="decimal" placeholder="0,00" value="'+(p.price!=null?brl(p.price):'')+'"></div>'+
   '<div class="field"><label for="ppr">Preço promocional (R$)</label><input id="ppr" inputmode="decimal" placeholder="0,00" value="'+(p.promo_price!=null?brl(p.promo_price):'')+'"></div></div>'+
   '<div class="field"><label for="pwh">Preço de atacado (R$)</label><input id="pwh" inputmode="decimal" placeholder="0,00" value="'+(p.wholesale_price!=null?brl(p.wholesale_price):'')+'" aria-describedby="pwhint"><div class="hint" id="pwhint">Opcional. Só aparece no painel e não altera o valor da sacola.</div></div>'+
+  '<div class="field"><label for="pcost">Custo por unidade (R$)</label><input id="pcost" inputmode="decimal" placeholder="Ex.: 12,50" aria-describedby="pcosthint"'+(id?' disabled':'')+'><div class="hint" id="pcosthint">'+(id?'Buscando custo…':'Opcional. Só administradores veem este valor.')+'</div></div>'+
   '<div class="frow"><div class="field"><label>Estoque</label><input id="pst" inputmode="numeric" placeholder="—" value="'+(p.stock!=null?p.stock:'')+'"><div class="hint">Vazio = sem controle de estoque</div></div>'+
   '<div class="field"><label>Disponibilidade (texto)</label><input id="pav" value="'+esc(p.availability||'')+'" maxlength="60"></div></div>'+
   '<div class="field"><label>Descrição</label><textarea id="pd" rows="3" maxlength="300">'+esc(p.description||'')+'</textarea></div>'+
@@ -485,6 +564,18 @@ function renderImgs(imgs,tid){
   box.querySelectorAll('[data-img-capa]').forEach(function(b){b.onclick=function(){var x=+b.getAttribute('data-img-capa');var k=imgs.splice(x,1)[0];imgs.unshift(k);renderImgs(imgs,tid)}});
 }
 function wireProdEditor(p,imgs){
+  var costInput=$('pcost'), costOriginal=null;
+  if(p.id)(async function(){
+    try{
+      var r=await sb.from('product_costs').select('unit_cost').eq('product_id',p.id).maybeSingle();
+      if(!costInput.isConnected)return;
+      if(r.error)throw r.error;
+      costOriginal=r.data?Number(r.data.unit_cost):null;
+      costInput.value=costOriginal===null?'':brl(costOriginal);
+      costInput.disabled=false;
+      $('pcosthint').textContent='Opcional. Só administradores veem este valor.';
+    }catch(e){if(costInput.isConnected)$('pcosthint').textContent='Não consegui carregar o custo. Feche e abra o produto para tentar novamente.'}
+  })();
   renderImgs(imgs);renderOpts(p);
   $('paddopt').onclick=function(){p.opts.push({k:'var'+(p.opts.length+1),l:'',t:'choices',c:[],req:0});renderOpts(p)};
   $('ppickmi').onclick=function(){
@@ -509,6 +600,8 @@ function wireProdEditor(p,imgs){
     if(!name){toast('Dê um nome ao produto',true);return}
     var price=parseMoney($('pp').value),promo=parseMoney($('ppr').value),wholesale=parseWholesale($('pwh').value);
     if($('pwh').value.trim()&&wholesale==null){toast('Preço de atacado inválido. Use o formato 0,00.',true);return}
+    var unitCost=parseWholesale(costInput.value), changeCost=!costInput.disabled&&unitCost!==costOriginal;
+    if(!costInput.disabled&&costInput.value.trim()&&unitCost==null){toast('Custo inválido. Use o formato 0,00.',true);return}
     if($('pp').value.trim()&&price==null){toast('Preço inválido',true);return}
     if($('ppr').value.trim()&&promo==null){toast('Preço promocional inválido',true);return}
     if(promo!=null&&price==null){toast('Para promoção, preencha também o preço normal',true);return}
@@ -529,7 +622,9 @@ function wireProdEditor(p,imgs){
       best:$('pbest').checked,active:$('pact').checked,sold_out:$('psold').checked,updated_at:new Date().toISOString()};
     var b=$('psave');b.disabled=true;b.textContent='Salvando…';
     try{
-      var r=await sb.rpc('save_product_prices',{p_product:row,p_wholesale:wholesale});
+      var args={p_product:row,p_wholesale:wholesale};
+      if(changeCost)args.p_unit_cost=unitCost;
+      var r=await sb.rpc(changeCost?'save_product_with_cost':'save_product_prices',args);
       if(r.error)throw r.error;
       toast(p.id?'Produto salvo ✨':'Produto cadastrado ✨');
       await loadCatalog();closeModal();renderTab();
