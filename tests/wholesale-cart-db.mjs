@@ -1,0 +1,67 @@
+import {PGlite} from '@electric-sql/pglite';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const db=new PGlite();
+async function exec(q){return db.exec(q)}
+async function sql(f){return exec(await readFile(new URL('../supabase/'+f,import.meta.url),'utf8'))}
+async function value(q,params=[]){return (await db.query(q,params)).rows[0]?.value}
+const uid=n=>`${String(n).padStart(8,'0')}-0000-0000-0000-100000000000`;
+const A='00000000-0000-0000-0000-00000000000a',B='00000000-0000-0000-0000-00000000000b';
+const line=(product_id,qty,variant_id)=>({product_id,qty,variant:'',...(variant_id?{variant_id}:{})});
+const shop=JSON.stringify({name:'Fixture',recebimento:'Retirada na loja'});
+const quote=items=>value('select public.quote_wholesale_cart($1) as value',[JSON.stringify(items)]);
+const old=(n,items)=>value('select public.place_order($1,$2,$3) as value',[uid(n),shop,JSON.stringify(items)]);
+const order=(n,items,snapshot)=>value('select public.place_order_with_quote($1,$2,$3,$4) as value',[uid(n),shop,JSON.stringify(items),JSON.stringify(snapshot)]);
+const anon=()=>exec("reset role; set role anon; set fixture.admin='no'");
+const operator=()=>exec("reset role; set role authenticated; set fixture.admin='yes'");
+const off=()=>exec("reset role; update public.settings set value='0' where key='wholesale_cart_rule'");
+const on=()=>exec("reset role; insert into public.settings (key,value) values ('wholesale_cart_rule','seis-por-grupo-v1') on conflict (key) do update set value=excluded.value");
+try{
+ await exec(`create role anon; create role authenticated; create role service_role; create schema storage; create schema extensions; create table storage.buckets(id text,name text,public boolean); create table storage.objects(bucket_id text);`);
+ for(const f of ['baseline.sql','migrations/20261216120000_validated_orders.sql','migrations/20261216120100_remove_direct_order_insert.sql','migrations/20261216045300_sales_count.sql','migrations/20261222041800_private_inventory_costs.sql','migrations/20261222153000_variant_stock.sql'])await sql(f);
+ await exec(`create or replace function public.is_admin() returns boolean language sql stable as $$ select current_setting('fixture.admin',true)='yes' $$;
+ insert into public.categories(id,name) values('aneis','Anéis'),('riviera','Rivieras');
+ insert into public.products(id,category_id,name,stock,price,promo_price) values ('ring','aneis','Anel',30,30,null),('stud','aneis','Brinco',30,20,12),('chain','aneis','Corrente',30,40,null),('r01','riviera','Riviera clara',20,45,null),('r02','riviera','Riviera escura',20,50,null),('hidden','riviera','Oculta',20,66,null);
+ update public.products set active=false where id='hidden';
+ insert into public.products(id,category_id,name,stock,price,variant_stock) values ('r-var','riviera','Riviera por opção',12,55,'[{"id":"${A}","label":"A","qty":6},{"id":"${B}","label":"B","qty":6}]');
+ insert into public.product_wholesale_prices(product_id,price) values('ring',20),('stud',15),('r01',30),('r02',35),('r-var',38);
+ insert into public.settings(key,value) values('preview_mode','0');`);
+ await anon();const existing=await old(1,[line('r01',1)]);await exec('reset role');
+ await sql('migrations/20261223133500_wholesale_cart.sql');
+ await anon();await assert.rejects(quote([line('ring',6)]),/Atualize/);assert.equal((await old(2,[line('ring',6)])).total,180);
+ await assert.rejects(db.query('select price from public.product_wholesale_prices'),/permission denied/i);
+ await assert.rejects(db.query('select unit_cost from public.product_costs'),/permission denied/i);
+ await assert.rejects(db.query('select private.price_bag($1,false)',[JSON.stringify([line('r01',6)])]),/permission denied/i);
+ await on();await anon();
+ const split=[line('ring',4),line('r01',2)];let q=await quote(split);
+ assert.deepEqual([q.common_qty,q.riviera_qty,q.total],[4,2,210]);assert.deepEqual(q.snapshot,[[30,'varejo'],[45,'varejo']]);assert.deepEqual([q.wholesale_qty,q.wholesale_total,q.wholesale_average],[0,null,null]);
+ assert.deepEqual(await old(1,[line('r01',1)]),existing);
+ const both=[line('ring',3),line('stud',2),line('chain',1),line('r01',3),line('r02',3)];
+ q=await quote(both);assert.equal(q.total,319);assert.deepEqual([q.wholesale_qty,q.wholesale_total,q.wholesale_average],[9,255,28.33]);assert.deepEqual(q.snapshot,[[20,'atacado'],[12,'varejo'],[40,'varejo'],[30,'atacado'],[35,'atacado']]);
+ const weighted=await quote([line('r01',2),line('r02',4)]);
+ assert.equal(weighted.total,200);assert.deepEqual([weighted.wholesale_qty,weighted.wholesale_total,weighted.wholesale_average],[6,200,33.33]);
+ const straddles=[line('r-var',3,A),line('r-var',3,B)];let v=await quote(straddles);
+ assert.deepEqual(v.items.map(x=>[x.variant,x.price]),[['A',38],['B',38]]);
+ await assert.rejects(quote([line('hidden',6)]),/indisponível/);
+ await assert.rejects(quote([line('r-var',7,A)]),/Estoque insuficiente/);
+ await assert.rejects(quote([line('r-var',6)]),/Atualize a vitrine/);
+ await assert.rejects(old(3,both),/Atualize a página/);
+ await assert.rejects(order(4,both,q.snapshot.map(l=>[1,l[1]])),/valor da sacola mudou/);
+ const placed=await order(5,both,q.snapshot);assert.equal(placed.total,319);assert.equal(placed.items.at(-1).price_mode,'atacado');
+ const retail=await order(6,split,(await quote(split)).snapshot);assert.equal(retail.items.at(-1).price,45);assert.equal(retail.items.at(-1).price_mode,undefined);
+ await operator();
+ const saved=await value('select to_jsonb(p) as value from public.products p where id=$1',['ring']);
+ await db.query('select public.save_product_prices($1, $2)',[JSON.stringify({...saved,price:35}),21]);
+ await anon();assert.equal((await quote([line('ring',1)])).total,35);assert.equal((await quote([line('ring',6)])).total,126);
+ assert.deepEqual(await order(5,both,q.snapshot),placed);
+ await assert.rejects(order(7,both,q.snapshot),/valor da sacola mudou/);
+ await operator();let result=await value('select public.confirm_order($1) as value',[uid(5)]);assert.equal(result.ok,true);
+ assert.equal(await value("select sales_count as value from public.products where id='ring'"),3);
+ assert.equal(await value("select stock as value from public.products where id='ring'"),27);
+ await off();await anon();assert.deepEqual(await order(5,both,q.snapshot),placed);
+ assert.equal((await old(8,[line('ring',6)])).total,210);
+ await assert.rejects(order(9,both,q.snapshot),/valor da sacola mudou/);
+ await exec("reset role; update public.settings set value='1' where key='preview_mode'");await on();await anon();
+ await assert.rejects(quote(both),/Atualize a página/);await assert.rejects(order(10,both,q.snapshot),/indisponível/);
+ console.log('Postgres isolado: 6 misturadas, Rivieras à parte, promoção menor preservada, variantes, preços privados, orçamento divergente, idempotência, pausa e baixa preservadas.');
+}finally{await db.close()}

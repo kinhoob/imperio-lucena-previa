@@ -63,6 +63,17 @@ var items={};try{items=JSON.parse(localStorage.getItem('il_cart')||'{}')||{}}cat
 function save(){try{localStorage.setItem('il_cart',JSON.stringify(items))}catch(e){}invalidateCheckout();render()}
 /* Sem WhatsApp confirmado ou catálogo disponível, não registre pedidos. */
 var GATED=!WA||(IL.PREVIEW&&!IL.ADMIN);
+var WHOLESALE_RULE='seis-por-grupo-v1';
+var wholesaleActive=!!(!GATED&&IL.SET&&IL.SET.wholesale_cart_rule===WHOLESALE_RULE);
+(function(){
+  var header=$('hd');
+  if(!header||IL.PREVIEW||!wholesaleActive||IL.SET.wholesale_notice_rule!==WHOLESALE_RULE)return;
+  var notice=document.createElement('div');notice.className='store-announcement';notice.setAttribute('role','region');notice.setAttribute('aria-label','Aviso da loja');
+  notice.textContent='Atacado a partir de 6 peças comuns, em itens selecionados';
+  header.prepend(notice);
+  function resize(){document.documentElement.style.setProperty('--store-announcement-height',notice.getBoundingClientRect().height+'px')}
+  resize();if(window.ResizeObserver)new ResizeObserver(resize).observe(notice);else window.addEventListener('resize',resize);
+})();
 document.body.classList.toggle('il-gated',GATED);
 if(GATED){
   var bn=document.querySelector('#bag .bnote');
@@ -98,34 +109,106 @@ function purgeUnavailable(){
 var foot=document.querySelector('footer');
 if('IntersectionObserver' in window&&foot){new IntersectionObserver(function(es){es.forEach(function(e){var f=$('fab');if(f)f.classList.toggle('hide',e.isIntersecting)})},{rootMargin:'0px 0px -10% 0px'}).observe(foot)}
 var toastT;function toast(t){var el=$('toast');if(!el)return;$('toastT').textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2200)}
-var cartSummary, cartSubtotalCents=null;
+var cartSummary, cartSubtotalCents=null, wholesaleBox, wholesaleRetry;
+var priceState={key:null,status:'idle',value:null}, priceSequence=0, priceTimer, priceRequest, orderBusy=false;
 if($('bl')){
   cartSummary=document.createElement('div');cartSummary.className='cart-summary';
   cartSummary.setAttribute('role','status');$('bl').after(cartSummary);
+  if(wholesaleActive){
+    wholesaleBox=document.createElement('section');wholesaleBox.className='wholesale-box';wholesaleBox.hidden=true;
+    wholesaleBox.setAttribute('aria-label','Preços de atacado');
+    wholesaleBox.innerHTML='<strong>Atacado na sacola</strong><p id="wholesaleRule"></p><div id="wholesaleAverage" class="wholesale-average" hidden><span>Média por peça no atacado</span><strong></strong><small>Somamos os preços de atacado pelas quantidades. A média é informativa.</small></div><p id="wholesaleQuoteStatus" role="status"></p><button id="wholesaleRetry" type="button" hidden>Recalcular preços</button>';
+    $('bl').before(wholesaleBox);wholesaleRetry=$('wholesaleRetry');wholesaleRetry.onclick=function(){checkWholesalePrices(true)};
+  }
 }
 function cartUnitCents(product){
   var value=product.promo!=null?product.promo:product.price;
   return typeof value==='number'&&Number.isFinite(value)&&value>=0?Math.round(value*100):null;
 }
-function render(){
+function checkoutCart(keys){
+  return keys.map(function(key){
+    var entry=items[key],line={product_id:entry.id,qty:entry.q,variant:entry.v||''};
+    if(entry.vid)line.variant_id=entry.vid;return line;
+  });
+}
+function priceKey(cart){return JSON.stringify(cart)}
+function updateOrderButton(){
+  if($('send'))$('send').disabled=GATED||orderBusy||(wholesaleActive&&count()>0&&(priceState.status!=='ready'||priceState.key!==priceKey(checkoutCart(Object.keys(items).sort()))));
+}
+function checkWholesalePrices(force){
+  if(!wholesaleActive||!$('bag')||!$('bag').classList.contains('on'))return;
+  var cart=checkoutCart(Object.keys(items).sort());
+  var key=priceKey(cart);
+  if(!cart.length){
+    priceSequence++;clearTimeout(priceTimer);if(priceRequest)priceRequest.abort();
+    priceState={key:key,status:'idle',value:null};return;
+  }
+  if(!force&&priceState.key===key)return;
+  var sequence=++priceSequence;
+  clearTimeout(priceTimer);if(priceRequest)priceRequest.abort();
+  priceState={key:key,status:'loading',value:null};
+  if(force)render(true);
+  priceTimer=setTimeout(async function(){
+    var controller=new AbortController();priceRequest=controller;
+    var timeout=setTimeout(function(){controller.abort()},9000);
+    try{
+      if(!window.ILDB)throw Error();
+      var result=await window.ILDB.rpc('quote_wholesale_cart',{p_items:cart}).abortSignal(controller.signal);
+      if(sequence!==priceSequence)return;
+      var quote=result.data;
+      if(result.error||!quote||quote.enabled!==true||!Array.isArray(quote.snapshot)||!Array.isArray(quote.items)||
+        quote.snapshot.length!==cart.length||quote.items.length!==cart.length||!quote.items.every(function(line,i){
+          return line.product_id===cart[i].product_id&&line.qty===cart[i].qty&&
+            (line.variant_id||null)===(cart[i].variant_id||null)&&
+            (line.price===null||typeof line.price==='number'&&Number.isFinite(line.price)&&line.price>=0);
+        }))throw Error();
+      priceState={key:key,status:'ready',value:quote};
+    }catch(e){if(sequence===priceSequence)priceState={key:key,status:'error',value:null}}
+    finally{clearTimeout(timeout);if(priceRequest===controller)priceRequest=null;if(sequence===priceSequence)render(true)}
+  },125);
+}
+function render(quoteOnly){
+  if(!quoteOnly)checkWholesalePrices(false);
   var n=count();
   if($('cartN')){$('cartN').textContent=n;$('cartN').classList.toggle('on',n>0)}
   if($('fabN'))$('fabN').textContent=n+(n===1?' item':' itens');
   var fab=$('fab');if(fab)fab.classList.toggle('on',n>0&&!$('bag').classList.contains('on'));
-  var ids=Object.keys(items), subtotalCents=0, allPriced=true;
+  var ids=Object.keys(items), subtotalCents=0, allPriced=true, quoted=Object.create(null);
+  var sorted=ids.slice().sort(), currentKey=priceKey(checkoutCart(sorted));
+  var quote=wholesaleActive&&priceState.key===currentKey&&priceState.status==='ready'?priceState.value:null;
+  if(quote)sorted.forEach(function(key,i){quoted[key]=quote.items[i]});
+  if(wholesaleBox){
+    wholesaleBox.hidden=!ids.length;
+    $('wholesaleRule').textContent=quote
+      ? 'Peças comuns: '+Math.min(6,quote.common_qty)+'/6 · Rivieras: '+Math.min(6,quote.riviera_qty)+'/6. Vale nos itens com preço de atacado cadastrado; se a promoção for menor, ela continua.'
+      : 'O atacado entra a partir de 6 peças comuns ou 6 Rivieras. Os grupos contam separadamente.';
+    var average=$('wholesaleAverage');
+    average.hidden=!quote||!quote.wholesale_qty||quote.wholesale_average==null;
+    if(!average.hidden)average.querySelector('strong').textContent='R$ '+brl(quote.wholesale_average);
+    $('wholesaleQuoteStatus').textContent=quote?'':(priceState.status==='error'?'Não conseguimos atualizar os preços. Recalcule antes de registrar.':'Calculando preços da sacola…');
+    wholesaleRetry.hidden=priceState.status!=='error';
+  }
+  var priorButton=quoteOnly&&$('bl')&&$('bl').contains(document.activeElement)&&document.activeElement.closest('[data-q]');
   if($('bl'))$('bl').innerHTML=ids.length?ids.map(function(k){
-    var e=items[k],i=byId(e.id),cents=cartUnitCents(i),pic=selectedPhotos(i,managedVariant(i,e.vid))[0];
+    var e=items[k],i=byId(e.id),offer=quoted[k],pic=selectedPhotos(i,managedVariant(i,e.vid))[0];
+    var cents=wholesaleActive?(offer&&offer.price!=null?Math.round(offer.price*100):null):cartUnitCents(i);
     if(cents==null)allPriced=false;else subtotalCents+=cents*e.q;
-    var unit=cents==null?'Preço a confirmar':'R$ '+brl(cents/100)+' por peça';
-    return '<div class="ci"><div class="im">'+(pic?'<img data-mi="'+esc(pic)+'" alt="">':'')+'</div><div style="flex:1"><div class="cn">'+esc(i.n)+'</div>'+(e.v?'<div class="cv">'+esc(e.v)+'</div>':'')+'<div class="cp">'+unit+'</div><div class="q"><button data-q="-1" data-id="'+esc(k)+'" aria-label="Menos">−</button><span>'+e.q+'</span><button data-q="1" data-id="'+esc(k)+'" aria-label="Mais">+</button></div></div></div>';
+    var unit=wholesaleActive&&!offer?'Preço em atualização':(cents==null?'Preço a confirmar':'R$ '+brl(cents/100)+' por peça');
+    if(offer&&offer.price_mode==='atacado')unit='<span class="wholesale-tag">Atacado</span> '+unit;
+    return '<div class="ci"><div class="im">'+(pic?'<img data-mi="'+esc(pic)+'" alt="">':'')+'</div><div style="flex:1"><div class="cn">'+esc(i.n)+'</div>'+(e.v?'<div class="cv">'+esc(e.v)+'</div>':'')+'<div class="cp">'+unit+'</div>'+'<div class="q"><button data-q="-1" data-id="'+esc(k)+'" aria-label="Menos">−</button><span>'+e.q+'</span><button data-q="1" data-id="'+esc(k)+'" aria-label="Mais">+</button></div></div></div>';
   }).join(''):'<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><div>Sua sacola está vazia</div>Toque em “Quero esta” nas peças para adicionar à sacola</div>';
   if(cartSummary){
     cartSubtotalCents=ids.length&&allPriced?subtotalCents:null;
     cartSummary.hidden=!ids.length;
-    cartSummary.innerHTML=ids.length?'<span>Subtotal das peças</span><strong>'+(allPriced?'R$ '+brl(subtotalCents/100):'A confirmar')+'</strong>':'';
+    cartSummary.innerHTML=ids.length?'<span>Subtotal das peças</span><strong>'+(wholesaleActive&&!quote?'Em atualização':allPriced?'R$ '+brl(subtotalCents/100):'A confirmar')+'</strong>':'';
   }
   if(freight)freight.refreshTotal();
   paintImgs($('bl'));
+  if(priorButton){
+    var restored=Array.from($('bl').querySelectorAll('[data-q]')).find(function(button){return button.dataset.q===priorButton.dataset.q&&button.dataset.id===priorButton.dataset.id});
+    if(restored)restored.focus({preventScroll:true});
+  }
+  if(wholesaleActive)updateOrderButton();
 }
 
 /* ===== foco preso em painéis (sacola e detalhe) + Esc ===== */
@@ -471,11 +554,10 @@ if(checkoutButton)checkoutButton.onclick=async function(){
   var freightLine=ret==='Entrega'?(freight?freight.line():'Frete a confirmar pelo WhatsApp.'):'';
   try{localStorage.setItem('il_customer',JSON.stringify({n:nm,r:ret,s:rua,no:numero,b:br,city:city}))}catch(e){}
   var customer={name:nm,recebimento:ret,rua:ret==='Entrega'?rua:'',numero:ret==='Entrega'?numero:'',bairro:ret==='Entrega'?fullDistrict:'',obs:ob};
-  var cart=Object.keys(items).sort().map(function(key){
-    var entry=items[key];
-    var line={product_id:entry.id,qty:entry.q,variant:entry.v||''};if(entry.vid)line.variant_id=entry.vid;return line;
-  });
-  checkoutButton.disabled=true;
+  var cart=checkoutCart(Object.keys(items).sort());
+  var expectedPrices=wholesaleActive&&priceState.key===priceKey(cart)&&priceState.status==='ready'?priceState.value.snapshot:null;
+  if(wholesaleActive&&!expectedPrices){checkWholesalePrices(true);return}
+  orderBusy=true;checkoutButton.disabled=true;
   checkoutLink.hidden=true;
   checkoutLink.style.display='none';
   checkoutStatus.textContent='Registrando pedido…';
@@ -485,15 +567,18 @@ if(checkoutButton)checkoutButton.onclick=async function(){
     var request=await checkoutRequestId(customer,cart);
     var timeout=new AbortController(), timer=setTimeout(function(){timeout.abort()},12000);
     try{
-      var response=await window.ILDB.rpc('place_order',{p_request_id:request,p_customer:customer,p_items:cart}).abortSignal(timeout.signal);
+      var orderArgs={p_request_id:request,p_customer:customer,p_items:cart};
+      if(expectedPrices)orderArgs.p_expected_prices=expectedPrices;
+      var response=await window.ILDB.rpc(expectedPrices?'place_order_with_quote':'place_order',orderArgs).abortSignal(timeout.signal);
       if(response.error)throw response.error;
       order=response.data;
       if(!order||!order.code||!Array.isArray(order.items))throw Error();
     }finally{clearTimeout(timer)}
   }catch(error){
     checkoutStatus.textContent=error.code==='P0001'?error.message:'Não foi possível confirmar o registro. Tente novamente com a mesma sacola.';
+    if(wholesaleActive&&error.code==='P0001')checkWholesalePrices(true);
     return;
-  }finally{checkoutButton.disabled=false}
+  }finally{orderBusy=false;updateOrderButton()}
   if(revision!==checkoutRevision){checkoutStatus.textContent='A sacola mudou. Revise e registre novamente.';return}
   var code=order.code;
   var L=['✨ *Pedido '+code+' — Império Lucena*',''];
@@ -505,6 +590,7 @@ if(checkoutButton)checkoutButton.onclick=async function(){
     var det=[];
     if(item.variant){if(item.variant_id)det.push(item.variant);else item.variant.split('·').forEach(function(p){p=p.trim();if(p)det.push(p)})}
     det.push(item.price!=null?'R$ '+brl(item.price)+(item.qty>1?' cada':''):'Preço a confirmar');
+    if(item.price_mode==='atacado')det.push('Atacado');
     if(det.length)L.push('   · '+det.join(' · '));
   });
   L.push('');
@@ -523,7 +609,11 @@ if(checkoutButton)checkoutButton.onclick=async function(){
   checkoutLink.href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
   checkoutLink.hidden=false;
   checkoutLink.style.display='';
-  checkoutStatus.textContent='Pedido '+code+' registrado. Abra o WhatsApp e toque em “Enviar”.';
+  var orderMatches=!expectedPrices||JSON.stringify(order.items.map(function(line){
+    return [line.price,line.price_mode==='atacado'?'atacado':'varejo'];
+  }))===JSON.stringify(expectedPrices);
+  checkoutStatus.textContent=orderMatches?'Pedido '+code+' registrado. Abra o WhatsApp e toque em “Enviar”.':
+    'O pedido '+code+' já foi registrado antes, com os valores na mensagem. Confira no WhatsApp antes de enviar.';
 };
 
 /* reveal on scroll: entradas suaves em cascata */

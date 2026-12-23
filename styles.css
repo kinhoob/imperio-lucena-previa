@@ -524,3 +524,21 @@ button.add:disabled{opacity:.45;cursor:not-allowed}
  .pd-managed :is(.pdx,.pda,.pdsel,.pd-gallery button):active,.pd-picker:focus-within .pd-picker-chevron{transform:none}
  .pd-managed .pda:hover:not(:disabled)::after{translate:0}
 }
+
+/* Exibe a faixa só depois de a regra de atacado correspondente estar ativa. */
+html{scroll-padding-top:var(--store-announcement-height,0px)}
+body{margin-top:var(--store-announcement-height,0px)}
+.store-announcement{min-height:31px;display:flex;align-items:center;justify-content:center;padding:6px 14px;background:#2c231a;color:#fbefd5;border-bottom:1px solid #816335;text-align:center;font-size:12px;font-weight:700;line-height:1.3;letter-spacing:.04em;overflow-wrap:anywhere}
+@media(max-width:600px){.store-announcement{font-size:11px;min-height:29px;padding:6px 10px}}
+.bag .wholesale-box{flex:none;padding:10px 12px;margin:0 0 12px;border:1px solid var(--bag-line);border-radius:11px;background:#f7eee0;color:#49392c;font-size:13px;line-height:1.4}
+.bag .wholesale-box[hidden],.bag .wholesale-box button[hidden]{display:none}
+.bag .wholesale-box strong{display:block;font-size:14px;margin-bottom:2px}
+.bag #wholesaleQuoteStatus:empty{display:none}
+.bag #wholesaleQuoteStatus{margin-top:4px;color:#69482c}
+.bag .wholesale-box button{min-height:44px;padding:0 8px;color:#664316;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.bag .wholesale-tag{display:inline-block;margin-inline-end:4px;padding:1px 6px;border-radius:999px;background:#eee2c4;color:#62451c;font-size:11px;font-weight:700}
+
+.bag .wholesale-average{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;margin-top:8px;padding-top:7px;border-top:1px solid #d9cbb7}
+.bag .wholesale-average[hidden]{display:none}
+.bag .wholesale-average strong{margin:0;color:#62451c}
+.bag .wholesale-average small{grid-column:1/-1}
