@@ -391,7 +391,7 @@ function orderModal(id){
   openModal('Pedido '+esc(o.code),
   '<div class="orow" style="margin-bottom:12px"><div class="grow"><div class="t1">'+esc(c.name||'Cliente')+'</div><div class="t2">'+fmtDT(o.created_at)+'</div></div>'+statusPill(o.status)+'</div>'+
   '<div class="ilist">'+(o.items||[]).map(function(i){
-    return '<div class="ii"><div><b>'+(i.qty||1)+'x '+esc(i.name)+'</b>'+(i.variant?'<small>'+esc(i.variant)+'</small>':'')+'</div>'+(i.price!=null?'<span>R$ '+brl(i.price*(i.qty||1))+'</span>':'<span>—</span>')+'</div>';
+    return '<div class="ii"><div><b>'+(i.qty||1)+'x '+esc(i.name)+'</b>'+(i.variant?'<small>'+esc(i.variant)+'</small>':'')+(i.price_mode==='atacado'?'<small>Preço de atacado</small>':'')+'</div>'+(i.price!=null?'<span>R$ '+brl(i.price*(i.qty||1))+'</span>':'<span>—</span>')+'</div>';
   }).join('')+'</div>'+
   (o.total!=null?'<div class="total"><span>Total</span><span>R$ '+brl(o.total)+'</span></div>':'')+
   '<div style="height:14px"></div>'+
@@ -525,7 +525,7 @@ function prodEditor(id){
   '<div class="hint">A mesma cor pode ter banho dourado ou prata.</div></div></div>'+
   '<div class="frow"><div class="field"><label for="pp">Preço de varejo (R$)</label><input id="pp" inputmode="decimal" placeholder="0,00" value="'+(p.price!=null?brl(p.price):'')+'"></div>'+
   '<div class="field"><label for="ppr">Preço promocional (R$)</label><input id="ppr" inputmode="decimal" placeholder="0,00" value="'+(p.promo_price!=null?brl(p.promo_price):'')+'"></div></div>'+
-  '<div class="field"><label for="pwh">Preço de atacado (R$)</label><input id="pwh" inputmode="decimal" placeholder="0,00" value="'+(p.wholesale_price!=null?brl(p.wholesale_price):'')+'" aria-describedby="pwhint"><div class="hint" id="pwhint">Opcional. Só aparece no painel e não altera o valor da sacola.</div></div>'+
+  '<div class="field"><label for="pwh">Preço de atacado (R$)</label><input id="pwh" inputmode="decimal" placeholder="0,00" value="'+(p.wholesale_price!=null?brl(p.wholesale_price):'')+'" aria-describedby="pwhint"><div class="hint" id="pwhint">'+(S.sets.wholesale_cart_rule==='seis-por-grupo-v1'?'Opcional. A sacola aplica a partir de 6 peças do grupo. Rivieras contam à parte. Se faltar o valor, fica o preço de varejo ou promoção.':'Opcional. Só aparece no painel enquanto o atacado na sacola estiver desligado.')+'</div></div>'+
   '<div class="field"><label for="pcost">Custo por unidade (R$)</label><input id="pcost" inputmode="decimal" placeholder="Ex.: 12,50" aria-describedby="pcosthint"'+(id?' disabled':'')+'><div class="hint" id="pcosthint">'+(id?'Buscando custo…':'Opcional. Só administradores veem este valor.')+'</div></div>'+
   '<div class="frow"><div class="field"><label>Estoque</label><input id="pst" inputmode="numeric" placeholder="—" value="'+(p.stock!=null?p.stock:'')+'"><div class="hint">Vazio = sem controle de estoque</div></div>'+
   '<div class="field"><label>Disponibilidade (texto)</label><input id="pav" value="'+esc(p.availability||'')+'" maxlength="60"></div></div>'+
